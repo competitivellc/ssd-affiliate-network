@@ -88,10 +88,10 @@ const compareTitle = cleanCat
     : `${tenantNoun} SSDs Compared (${new Date().getFullYear()}) — Specs, Speed & Price Side-by-Side`;
 
 const metaDesc = cleanCat
-  ? `Side-by-side ${cleanCat.toLowerCase()} ${tenantNoun.toLowerCase()} SSD comparison: read/write speeds, capacity, USB interface, real-world benchmarks, and current best price for every model.`
+  ? `Side-by-side ${cleanCat.toLowerCase()} ${tenantNoun.toLowerCase()} SSD comparison: manufacturer-rated read/write speeds, capacity, interface, endurance, warranty, and retailer links.`
   : tenant.id === "portablessds"
-    ? `Portable SSDs comparison & buying guide (${new Date().getFullYear()}): 78 drives compared side-by-side — specs, 1,050-3,000 MB/s, capacity, interface & current Amazon price.`
-    : `Side-by-side ${tenantNoun.toLowerCase()} SSD comparison (${new Date().getFullYear()}): full specs, read/write speeds, USB interface, real-world benchmarks, and current best price.`;
+    ? `Portable SSDs comparison & buying guide (${new Date().getFullYear()}): 78 drives compared side-by-side — specs, 1,050-3,000 MB/s, capacity, interface, endurance, and where to buy.`
+    : `Side-by-side ${tenantNoun.toLowerCase()} SSD comparison (${new Date().getFullYear()}): manufacturer specifications, read/write speeds, interface, endurance, warranty, and retailer links.`;
 
 const accentStyle = { backgroundColor: tenant.primaryColorDark };
 const breadcrumbItems = [
@@ -113,9 +113,6 @@ function getRecommendationBullets(product: Product, catSlug: string | null): str
   const isFast = product.read_speed_mbps >= 1500;
   const isGen2x2 = product.interface?.includes("Gen 2x2");
   const isUSB4 = product.interface === "USB4" || product.interface?.includes("Thunderbolt");
-  const prices = pricesByProduct[product.id] || [];
-  const best = getLowestPrice(prices as any);
-  const isGoodValue = best && best.price_cents > 0 && best.price_cents < 12000;
 
   if (isGaming) {
     bullets.push(`Fast enough for every modern game — ${fmtSpeed(product.read_speed_mbps)} reads`);
@@ -141,11 +138,7 @@ function getRecommendationBullets(product: Product, catSlug: string | null): str
     bullets.push("Quiet, cool operation for desktop and mobile use");
   }
 
-  if (isGoodValue && isGaming) {
-    bullets.push("Strong value — premium gaming performance without the premium price");
-  } else if (isGoodValue) {
-    bullets.push("Great value — competitive performance at an affordable price");
-  } else if (isHighCapacity) {
+  if (isHighCapacity) {
     bullets.push(`${fmtCapacity(product.capacity_gb)} of storage — room for entire media libraries`);
   }
 
@@ -370,7 +363,7 @@ function getFinalRecommendation(prods: Product[], catName: string | null): strin
 
 For budget-conscious buyers, consider the specific trade-offs in capacity and speed outlined in this comparison. ${last ? `${prodLink(last)} offers solid performance if raw speed is not the primary concern, and it is worth reading our full breakdown of both drives before deciding.` : ""}
 
-All listed scores derive from our standardized scoring rubric applied to manufacturer and corroborated third-party data. Click through to the retailer for current stock and pricing.`;
+All listed scores are editorial assessments based on manufacturer specifications and corroborated third-party information, not live-price rankings. Check the retailer for current pricing and availability.`;
 }
 
 function currentGbs(mbps: number): string {
@@ -403,7 +396,7 @@ faqItems.push({
 
 faqItems.push({
   question: "How much SSD capacity do I need?",
-  answer: "For gaming and general use, 1TB holds 10-15 major titles plus documents and media. Creative professionals working with 4K video should consider 2TB or higher. External SSDs above 2TB carry a significant price premium over HDDs for the same capacity."
+  answer: "For gaming and general use, 1TB can hold roughly 12-25 games at an assumed 40-80GB each before formatting and other files. Creative professionals with large video libraries should consider 2TB or more, leaving headroom for future projects and backups."
 });
 
 if (categorySlug === "gaming") {
@@ -535,7 +528,7 @@ function barColor(index: number): string {
 
                 <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                   <div class="flex-1 min-w-0">
-                    <h2 class="text-xl font-bold text-surface-900">{t7Anchor.name} — Current Amazon Price & Specs</h2>
+                    <h2 class="text-xl font-bold text-surface-900">{t7Anchor.name} — Specs & Where to Buy</h2>
                     <div class="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-sm text-surface-700">
                       <span>{fmtSpeed(t7Anchor.read_speed_mbps)} Read</span>
                       <span>{fmtSpeed(t7Anchor.write_speed_mbps)} Write</span>
@@ -559,13 +552,13 @@ function barColor(index: number): string {
                </div>
 
                 <p class="mt-3 text-sm text-surface-700 leading-relaxed border-t border-blue-200 pt-3">
-                  The {t7Anchor.name} is one of the most-purchased {tenantNoun.toLowerCase()} SSDs on Amazon, frequently cited for its IP65-rated rugged body, 1050 MB/s sustained throughput, and {fmtCapacity(t7Anchor.capacity_gb)} of storage in a pocket-sized enclosure. Click through to Amazon for the live price, current stock, and full product details. For a side-by-side spec comparison against every other {fmtCapacity(t7Anchor.capacity_gb)} {tenantNoun.toLowerCase()} SSD we track, see the table below.
+                  The {t7Anchor.name} combines an IP65-rated rugged body, manufacturer-rated reads up to 1,050 MB/s, and {fmtCapacity(t7Anchor.capacity_gb)} of storage in a pocket-sized enclosure. Review its specifications below and check Amazon for current pricing, availability, and full product details. For a side-by-side spec comparison against every other {fmtCapacity(t7Anchor.capacity_gb)} {tenantNoun.toLowerCase()} SSD we track, see the table below.
                </p>
 
                 <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-surface-700">
                   {t7HeroVariantHref && (
                     <a href={t7HeroVariantHref} class="inline-flex items-center gap-1 text-blue-800 hover:text-blue-900 font-medium">
-                      Read our full {t7Anchor.name} benchmark review
+                      Read our full {t7Anchor.name} specification review
                       <svg aria-hidden="true" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                    </a>
                   )}

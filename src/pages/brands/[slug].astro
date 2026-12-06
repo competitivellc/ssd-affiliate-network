@@ -2,7 +2,6 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import Breadcrumb from "@components/Breadcrumb.astro";
 import GeoAffiliateLink from "@components/GeoAffiliateLink.astro";
-import PriceStamp from "@components/PriceStamp.astro";
 import ProductGrid from "@components/ProductGrid.astro";
 import { getAllProducts, getProductPricesFresh } from "@lib/db";
 import { getLowestPrice } from "@lib/pricing";
@@ -49,8 +48,8 @@ const tenantNoun = tenant.id === "portablessds" ? "Portable" : "External";
 const isHighIntentBrand = slug === "samsung";
 
 const metaDesc = isHighIntentBrand
-  ? `Every ${brandName} ${tenantNoun.toLowerCase()} SSD reviewed — T7, T7 Shield, T9, and more. Compare ${brandProducts.length} drives by read/write speed (${brandProducts.length > 0 ? `${Math.max(...brandProducts.map((p) => p.read_speed_mbps)).toLocaleString()} MB/s top speed` : "see specs"}), capacity, and current Amazon price.`
-  : `Shop all ${brandName} external SSDs. Compare ${brandProducts.length} ${brandName} drives with specs, prices, and expert reviews. Free shipping on qualifying orders.`;
+  ? `Every ${brandName} ${tenantNoun.toLowerCase()} SSD reviewed — T7, T7 Shield, T9, and more. Compare ${brandProducts.length} drives by read/write speed (${brandProducts.length > 0 ? `${Math.max(...brandProducts.map((p) => p.read_speed_mbps)).toLocaleString()} MB/s top speed` : "see specs"}), capacity, endurance, and where to buy.`
+  : `Compare ${brandProducts.length} ${brandName} external SSDs by manufacturer specifications, endurance, warranty, and editorial score. Check retailers for current pricing.`;
 
 const brandJsonLd = {
   "@context": "https://schema.org",
@@ -120,7 +119,7 @@ const faqItems = [
   },
   {
     question: `How much do ${brandName} external SSDs cost?`,
-    answer: `Pricing scales with capacity and interface tier rather than brand alone: a 500GB ${brandName} drive is typically a fraction of the cost of its 2TB or 4TB sibling, and USB4 or 20 Gbps interface models carry a premium over USB 3.2 Gen 2 equivalents of the same capacity. The ${brandName} lineup we track spans ${fmtCap(minCap)} to ${fmtCap(maxCap)}. Rather than quoting a single price that goes stale, each listing below links to the live Amazon price and stock status — SSD pricing moves weekly, so the retailer's page is the only accurate current figure.`,
+    answer: `The ${brandName} lineup we track spans ${fmtCap(minCap)} to ${fmtCap(maxCap)} and multiple interface classes. Capacity, interface, endurance, and warranty all affect the value of a drive. We do not publish live prices; use the retailer links below to check current pricing, availability, and terms before buying.`,
   },
 ];
 
@@ -135,7 +134,7 @@ const faqJsonLd = {
 };
 ---
 
-<BaseLayout title={isHighIntentBrand ? `${brandName} ${tenantNoun} SSDs [${currentYear}]: Every Model Ranked by Speed & Value` : `${brandName} External SSDs - All Models & Prices`} description={metaDesc} jsonLd={brandJsonLdList}>
+<BaseLayout title={isHighIntentBrand ? `${brandName} ${tenantNoun} SSDs [${currentYear}]: Every Model Ranked by Speed & Value` : `${brandName} External SSDs - Models & Specifications`} description={metaDesc} jsonLd={brandJsonLdList}>
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
     <Breadcrumb items={[{ label: "Home", href: "/" }, { label: brandName }]} />
 
@@ -199,7 +198,6 @@ const faqJsonLd = {
                             useCartExtend
                             className="mt-2 inline-flex text-xs"
                           />
-                          <PriceStamp fetchedAt={bestPrice.fetched_at} className="mt-2" />
                         </>
                       ) : (
                         <p class="text-sm text-surface-700">Pricing temporarily unavailable</p>

@@ -2,6 +2,7 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import { getHubsBySite } from "@lib/db";
 import type { Hub } from "@lib/db";
+import { getHubDisplayName, getHubDisplayDescription } from "@lib/hubs";
 
 const { DB, tenant } = Astro.locals;
 const db = DB!;
@@ -27,7 +28,7 @@ const typeMeta: Record<string, { label: string; description: string }> = {
   },
   value: {
     label: "Value Hubs",
-    description: "Discover the cheapest and best-value " + tenant.name.toLowerCase() + " ranked by price and cost-per-gigabyte.",
+    description: "Explore editorial-value picks for " + tenant.name.toLowerCase() + " ranked by overall editorial score, not current price. Compare specifications, endurance, warranty, and features.",
   },
 };
 
@@ -71,9 +72,9 @@ const accentStyle = { backgroundColor: tenant.primaryColorDark };
                   <span class="text-surface-700 group-hover:text-surface-700 transition-colors" set:html={typeIcons[type]}></span>
                   <span class="text-xs font-medium text-surface-700 uppercase tracking-wider">{typeMeta[type]?.label.slice(0, -1) || type}</span>
                 </div>
-                <h3 class="text-base font-semibold text-surface-900">{hub.name}</h3>
-                {hub.description && (
-                  <p class="mt-1 text-sm text-surface-700 line-clamp-2 flex-1">{hub.description}</p>
+                <h3 class="text-base font-semibold text-surface-900">{getHubDisplayName(hub)}</h3>
+                {getHubDisplayDescription(hub) && (
+                  <p class="mt-1 text-sm text-surface-700 line-clamp-2 flex-1">{getHubDisplayDescription(hub)}</p>
                 )}
               </a>
             ))}

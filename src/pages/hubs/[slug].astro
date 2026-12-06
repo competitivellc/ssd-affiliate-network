@@ -3,7 +3,6 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 import Breadcrumb from "@components/Breadcrumb.astro";
 import ProductGrid from "@components/ProductGrid.astro";
 import GeoAffiliateLink from "@components/GeoAffiliateLink.astro";
-import PriceStamp from "@components/PriceStamp.astro";
 import {
   getHubBySlug,
   getHubProducts,
@@ -12,7 +11,7 @@ import {
   getHubsByType,
 } from "@lib/db";
 import type { Hub, Product, FilterCriteria, Price } from "@lib/db";
-import { getHubEditorial, HUB_TITLE_OVERRIDES } from "@lib/hubs";
+import { getHubEditorial, getHubDisplayName, getHubDisplayDescription, getHubIntroHtml, HUB_TITLE_OVERRIDES } from "@lib/hubs";
 import type { HubEditorial } from "@lib/hubs";
 
 export async function getStaticPaths() {
@@ -64,7 +63,7 @@ const complementaryHubs: Hub[] = (await getHubsByType(db, tenant.id, complementa
 const ctayLabels: Record<string, string> = {
   "use-case": "Not Sure Which External SSD to Choose?",
   performance: "Need More Performance Data?",
-  value: "Looking for the Best Deal?",
+  value: "Want to Compare More Drives?",
 };
 
 const hubTypeLabels: Record<string, string> = {
@@ -75,8 +74,11 @@ const hubTypeLabels: Record<string, string> = {
 
 const accentStyle = { backgroundColor: tenant.primaryColorDark };
 const hubOverride = HUB_TITLE_OVERRIDES[`${tenant.id}-${hub.slug}`];
-const title = hubOverride?.title || hub.h1 || hub.name;
-const metaDesc = hubOverride?.meta || hub.meta_description || hub.description || "";
+const hubDisplayName = getHubDisplayName(hub);
+const hubDisplayDescription = getHubDisplayDescription(hub);
+const hubIntroHtml = getHubIntroHtml(hub);
+const title = hubOverride?.title || (hub.hub_type === "value" ? hubDisplayName : hub.h1 || hub.name);
+const metaDesc = hubOverride?.meta || (hub.hub_type === "value" ? hubDisplayDescription : hub.meta_description || hub.description || "");
 const h1Override = hubOverride?.h1 || null;
 
 const hubUrl = `https://${hostname}/hubs/${hub.slug}`;
@@ -84,7 +86,7 @@ const hubJsonLd = {
   "@context": "https://schema.org/",
   "@type": "CollectionPage",
   "@id": hubUrl,
-  name: hub.name,
+  name: hubDisplayName,
   description: metaDesc,
   url: hubUrl,
   mainEntity: {
@@ -110,7 +112,7 @@ const hubJsonLd = {
       items={[
         { label: "Home", href: "/" },
         { label: hubTypeLabels[hub.hub_type], href: "/hubs" },
-        { label: hub.name },
+        { label: hubDisplayName },
       ]}
     />
 
@@ -124,14 +126,14 @@ const hubJsonLd = {
       <p class="text-sm font-medium text-surface-700 uppercase tracking-wider">
         {hubTypeLabels[hub.hub_type]}
       </p>
-      <h1 class="text-2xl sm:text-3xl font-bold text-surface-900 mt-1">{h1Override || hub.h1 || hub.name}</h1>
-      {hub.description && (
-        <p class="text-surface-700 mt-2 max-w-3xl">{hub.description}</p>
+      <h1 class="text-2xl sm:text-3xl font-bold text-surface-900 mt-1">{h1Override || (hub.hub_type === "value" ? hubDisplayName : hub.h1 || hub.name)}</h1>
+      {hubDisplayDescription && (
+        <p class="text-surface-700 mt-2 max-w-3xl">{hubDisplayDescription}</p>
       )}
     </div>
 
-    {hub.intro_html && (
-      <div class="prose prose-surface max-w-3xl mb-8 text-surface-700 leading-relaxed" set:html={hub.intro_html} />
+    {hubIntroHtml && (
+      <div class="prose prose-surface max-w-3xl mb-8 text-surface-700 leading-relaxed" set:html={hubIntroHtml} />
     )}
 
     {products.length === 0 && (
@@ -286,14 +288,14 @@ const hubJsonLd = {
             </div>
             <p class="text-surface-700 text-sm leading-relaxed mb-3">
               {hub.hub_type === "use-case"
-                ? `To see how these drives compare by raw speed and throughput, review the detailed benchmarks in our `
+                ? `To see how these drives compare by rated speed and throughput, review the specification analysis in our `
                 : hub.hub_type === "performance"
-                  ? `Find the best bang for your buck — the same drives sorted by price-to-performance ratio in our `
+                  ? `Compare editorial-value picks ranked by overall score rather than current price in our `
                   : `For a complete ranking of these drives by features, speed, and overall score, browse our `}
               {(() => {
                 const linkHubs = complementaryHubs.slice(0, 2);
                 return linkHubs.map((ch, i) => (
-                  <><a href={`/hubs/${ch.slug}`} class="text-blue-800 hover:text-blue-900 font-medium">{ch.name}</a>{i < linkHubs.length - 1 ? " or " : ""}</>
+                  <><a href={`/hubs/${ch.slug}`} class="text-blue-800 hover:text-blue-900 font-medium">{getHubDisplayName(ch)}</a>{i < linkHubs.length - 1 ? " or " : ""}</>
                 ));
               })()}
               {hub.hub_type === "use-case" ? " guide." : hub.hub_type === "performance" ? " value guide." : " performance guide."}
@@ -316,9 +318,9 @@ const hubJsonLd = {
                   <p class="text-xs font-medium text-surface-700 uppercase tracking-wider mb-1">
                     {rh.hub_type === "use-case" ? "Buying Guide" : rh.hub_type === "performance" ? "Performance" : "Value"}
                   </p>
-                  <h3 class="text-sm font-semibold text-surface-900 group-hover:text-blue-800 transition-colors">{rh.name}</h3>
-                  {rh.description && (
-                    <p class="mt-1 text-xs text-surface-700 line-clamp-2 flex-1">{rh.description}</p>
+                  <h3 class="text-sm font-semibold text-surface-900 group-hover:text-blue-800 transition-colors">{getHubDisplayName(rh)}</h3>
+                  {getHubDisplayDescription(rh) && (
+                    <p class="mt-1 text-xs text-surface-700 line-clamp-2 flex-1">{getHubDisplayDescription(rh)}</p>
                   )}
                 </a>
               ))}
@@ -342,7 +344,7 @@ const hubJsonLd = {
                   ? `Pair this guide with our value-focused `
                   : `See top-rated drives in our `}
               {complementaryHubs.slice(0, 2).map((ch, i) => (
-                <><a href={`/hubs/${ch.slug}`} class="text-blue-800 hover:text-blue-900 no-underline font-medium">{ch.name.toLowerCase().includes("ssd") ? ch.name : `${ch.name} guide`}</a>{i < Math.min(complementaryHubs.length, 2) - 1 ? " or " : ""}</>
+                <><a href={`/hubs/${ch.slug}`} class="text-blue-800 hover:text-blue-900 no-underline font-medium">{getHubDisplayName(ch).toLowerCase().includes("ssd") ? getHubDisplayName(ch) : `${getHubDisplayName(ch)} guide`}</a>{i < Math.min(complementaryHubs.length, 2) - 1 ? " or " : ""}</>
               ))}.
             </p>
           )}

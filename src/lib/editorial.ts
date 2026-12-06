@@ -63,51 +63,51 @@ function shuffleIn(count: number, pool: string[]): string[] {
 function endurancePhrase(tbw: number): string {
   if (tbw >= 1000)
     return pick([
-      `${tbw.toLocaleString()} TBW endurance positions this as pro-grade — built for daily rewrite cycles without degradation.`,
-      `With ${tbw.toLocaleString()} TBW, this is pro-grade endurance designed for sustained professional workloads.`,
-      `${tbw.toLocaleString()} TBW endurance exceeds what most consumer drives offer — engineered for creators who write terabytes per week.`,
+      `${tbw.toLocaleString()} TBW is the rated write-endurance figure, providing a useful comparison point for frequent large writes rather than a promise that the drive will never degrade or fail.`,
+      `With ${tbw.toLocaleString()} TBW of rated write endurance, this drive offers a substantial published write allowance for professional workloads; actual service life also depends on usage, thermals, handling, and other components.`,
+      `${tbw.toLocaleString()} TBW gives creators who regularly write large projects a concrete endurance specification for planning, but important data still needs an independent backup.`,
     ]);
   if (tbw < 500)
     return pick([
-      `${tbw.toLocaleString()} TBW endurance is sufficient for typical use — regular backups, file transfers, and everyday computing.`,
-      `Rated at ${tbw.toLocaleString()} TBW, this drive handles typical daily workloads comfortably.`,
-      `${tbw.toLocaleString()} TBW endurance covers standard home and office use without concern.`,
+      `${tbw.toLocaleString()} TBW is the published write-endurance allowance; compare it with the volume of backups and file transfers you expect rather than treating it as a lifespan guarantee.`,
+      `Rated at ${tbw.toLocaleString()} TBW, this drive provides a defined write allowance for comparing typical daily-workload requirements.`,
+      `For standard home and office use, ${tbw.toLocaleString()} TBW supplies a concrete endurance figure for workload planning; actual service life is not determined by TBW alone.`,
     ]);
   return pick([
-    `${tbw.toLocaleString()} TBW endurance balances durability with affordability — suitable for regular use with room to spare.`,
-    `${tbw.toLocaleString()} TBW endurance covers moderate daily use across a multi-year lifespan.`,
-    `Rated at ${tbw.toLocaleString()} TBW, this drive handles a solid mix of daily reads and writes.`,
+    `${tbw.toLocaleString()} TBW is the published write-endurance rating, a useful workload-planning figure rather than a prediction of exactly how long the drive will last.`,
+    `${tbw.toLocaleString()} TBW provides a defined write allowance for regular use; actual longevity also depends on operating conditions and the rest of the device.`,
+    `Rated at ${tbw.toLocaleString()} TBW, this drive has a concrete endurance specification to compare against your expected daily writes.`,
   ]);
 }
 
 function warrantyPhrase(years: number): string {
   if (years >= 5)
     return pick([
-      `The ${years}-year warranty is well above the industry standard — a strong differentiator.`,
-      `A ${years}-year warranty backs this drive, signaling manufacturer confidence in its longevity.`,
-      `Most externals offer 2-3 years of coverage. The ${years}-year warranty here is a meaningful differentiator.`,
+      `The listed ${years}-year limited warranty defines the coverage period; review the manufacturer's terms for endurance limits, exclusions, and claim requirements.`,
+      `A ${years}-year limited warranty is the published coverage period, not a guarantee of service life. Keep proof of purchase and check the manufacturer's conditions.`,
+      `The ${years}-year warranty gives a clear coverage window for eligible claims; it does not replace backups or guarantee recovery of lost data.`,
     ]);
   return pick([
-    `The ${years}-year warranty provides standard coverage for the expected lifespan of the drive.`,
-    `Backed by a ${years}-year warranty, this drive offers typical protection for its class.`,
+    `The listed ${years}-year limited warranty is the published coverage period; check its endurance limits and exclusions when planning a workload.`,
+    `The ${years}-year limited warranty covers eligible claims under the manufacturer's terms rather than guaranteeing freedom from failure or data loss.`,
   ]);
 }
 
 function thermalWarning(speed: number): string | null {
   if (speed <= 2000) return null;
   return pick([
-    "Sustained write workloads can push controller temperatures past 70°C, triggering thermal throttling that reduces throughput by 30-40%. Full metal enclosures manage heat better than slim plastic designs.",
-    "At these speeds, thermal management matters. During extended writes, many compact drives throttle to 60-70% of peak speed after several minutes of continuous transfer.",
-    "Peak sequential speeds are impressive on paper, but sustained performance depends on thermal design. Without adequate cooling, expect throughput to taper during large continuous file transfers.",
+    "High sequential ratings describe transfer potential, not guaranteed sustained throughput. During long writes, controller temperature, cache behavior, the host interface, and enclosure design can all reduce speed; allow ventilation and do not treat the peak figure as a continuous-write promise.",
+    "At these speeds, sustained performance depends on more than the interface. Cache exhaustion and thermal management can lower throughput during extended transfers, so large projects should be planned around variable rather than fixed write speeds.",
+    "Peak sequential speeds are impressive on paper, but sustained performance depends on thermal design and cache behavior. Throughput may taper during large continuous file transfers, particularly without adequate ventilation.",
   ]);
 }
 
 function interfaceSpeedNote(iface: string, readSpeedMbps: number): string | null {
   if (iface !== "USB 3.2 Gen 2" || readSpeedMbps >= 1050) return null;
   return pick([
-    "This speed range is typical of a SATA SSD running over USB — noticeably faster than any HDD, but well below what NVMe drives achieve over Gen 2x2 or Thunderbolt.",
-    `${fmtSpeed(readSpeedMbps)} over USB 3.2 Gen 2 corresponds to roughly SATA SSD performance: fast for everyday use, but not built for 4K+ video editing directly from the drive.`,
-    "This drive delivers SATA-class speeds over USB — adequate for documents, photos, and backups, but video editors should budget for a faster NVMe-based external.",
+    "This sequential-read rating is above typical external-HDD sequential rates but below the ratings of faster Gen 2x2 and Thunderbolt SSDs. Actual transfers depend on the host, cable, file mix, and sustained-drive behavior.",
+    `${fmtSpeed(readSpeedMbps)} over USB 3.2 Gen 2 is a SATA-class sequential rating on paper. Suitability for direct video editing depends on codec bitrate, timeline complexity, and the complete host connection rather than this figure alone.`,
+    "The published throughput is relevant to documents, photos, and backups; higher-bitrate video or heavy direct-edit workflows may benefit from a faster interface. Verify that the host and cable support the drive's rated mode.",
   ]);
 }
 
@@ -115,11 +115,11 @@ function capacityCallout(capGb: number): ProseBlock | null {
   if (capGb < 2000) return null;
   return {
     type: "prose",
-    title: pick(["Cost-Effective for Media Libraries", "Great Value at Scale", "Capacity Economics"]),
+    title: pick(["Room for Media Libraries", "Capacity at Scale", "Capacity Planning"]),
     content: pick([
-      `At ${fmtCap(capGb)}, this drive hits a sweet spot for photo and video libraries. You can store thousands of RAW images or hours of 4K footage without juggling multiple drives.`,
-      `${fmtCap(capGb)} provides generous headroom for creative workflows — a working photo library, active video projects, and a game library all on one portable drive.`,
-      `With ${fmtCap(capGb)} of space, this drive doubles as both active project storage and a backup destination. The cost-per-GB at this capacity makes it practical for media libraries.`,
+      `At ${fmtCap(capGb)}, this drive offers substantial room for photo and video libraries. The number of RAW images or hours of 4K footage it holds depends on file size, codec, and formatting overhead.`,
+      `${fmtCap(capGb)} provides headroom for creative workflows — a working photo library, active video projects, and a game library can share one drive if their combined formatted-size requirements fit.`,
+      `With ${fmtCap(capGb)} of marketed space, this drive can serve as both active project storage and one copy of a backup. Keep a separate backup of important data and plan against formatted capacity rather than the label alone.`,
     ]),
   };
 }
@@ -127,31 +127,31 @@ function capacityCallout(capGb: number): ProseBlock | null {
 function hostPortCallout(iface: string): string {
   if (iface === "USB4" || iface === "Thunderbolt 4" || iface === "Thunderbolt 3") {
     return pick([
-      "These peak speeds demand a 40 Gbps host port. Connected to standard USB-C, the drive negotiates down to the port's maximum — typically 10 Gbps on older hardware.",
-      "Full throughput requires a Thunderbolt 4 or USB4 port capable of 40 Gbps. On USB 3.2 Gen 2 hosts, expect roughly 10 Gbps.",
-      "Without a 40 Gbps host port you won't hit rated speeds. Check your laptop or desktop specs — many USB-C ports top out at 10 or 20 Gbps.",
+      "Rated throughput depends on a compatible host and cable that support the drive's advertised link rate. USB-C describes connector shape, not speed; check the host's actual USB4 or Thunderbolt capabilities.",
+      "A USB4 or Thunderbolt connection with the required link support is needed to approach the drive's advertised speeds. A lower-bandwidth host will negotiate a slower rate, so confirm both port and cable specifications.",
+      "Do not infer 40 Gbps support from a USB-C connector alone. Check the computer and cable documentation for the drive's required mode; otherwise expect a fallback rate supported by the whole connection.",
     ]);
   }
   if (iface === "USB 3.2 Gen 2x2") {
     return pick([
-      "USB 3.2 Gen 2x2 requires a 20 Gbps host port, often labeled 'SSP+' or '20 Gbps'. Most laptops before 2023 lack this — verify compatibility.",
-      "A 20 Gbps port is mandatory for Gen 2x2 speeds. On standard USB-C (10 Gbps) the drive still works but tops out at roughly half the rated throughput.",
-      "Few ultrabooks include true Gen 2x2 ports. Without one, this drive performs like a fast 10 Gbps USB 3.2 Gen 2 drive.",
+      "USB 3.2 Gen 2x2 requires a compatible 20 Gbps host port and cable for its rated mode. Many USB-C ports do not support Gen 2x2, so verify the exact specification rather than relying on the connector or a model-year assumption.",
+      "A 20 Gbps Gen 2x2 host is required for full interface bandwidth. Other USB hosts may connect at a lower negotiated rate, but a particular fallback speed is not guaranteed by the USB-C connector alone.",
+      "Gen 2x2 support is not standard on every USB-C port. Check the host and cable documentation; without compatible 20 Gbps support, the drive cannot deliver its advertised interface throughput.",
     ]);
   }
   return pick([
-    "Standard USB 3.2 Gen 2 (10 Gbps) provides ample bandwidth. No special host hardware required beyond any USB-C port.",
-    "This drive runs at full speed over any USB 3.x port. USB-C or USB-A — it negotiates the highest available rate automatically.",
-    "Unlike Gen 2x2 or Thunderbolt drives, this one hits full speed on virtually any modern USB port. No compatibility headaches.",
+    `A host that supports ${iface} and a suitable cable are required for rated throughput. USB-C and USB-A describe connectors, not link speed; lower-bandwidth ports can reduce the negotiated rate.`,
+    `Check that the host supports ${iface} rather than relying on connector shape. Backward compatibility and fallback speed depend on both devices and the cable, so rated performance is not assured on every USB port.`,
+    `For rated speeds, match ${iface} with a compatible port and cable. Other USB ports may connect at a lower negotiated rate, subject to host, device, and cable compatibility.`,
   ]);
 }
 
 function consoleSpeedCallout(readSpeedMbps: number): string | null {
   if (readSpeedMbps <= 1500) return null;
   return pick([
-    "With read speeds exceeding 1500 MB/s, this drive exceeds what most consoles can fully utilize over USB — you'll see internal-SSD-like load times for backward-compatible and optimized titles.",
-    "This drive's throughput surpasses the USB bandwidth threshold most consoles can leverage. In practice, load times will be faster than any HDD but capped by the console's USB controller.",
-    `At ${fmtSpeed(readSpeedMbps)} reads, this is one of the fastest USB drives you can pair with a console. Load times will rival internal SSD performance for many titles.`,
+    "A read rating above 1,500 MB/s can exceed what a console's USB connection passes through, so the host interface rather than the SSD's peak rating sets the practical ceiling. Storage and playback rules also vary by console and title.",
+    "The console's USB controller and software support limit real-world performance. Expect the drive's standalone rating to be capped where the host cannot sustain it, and verify which games may run from external storage.",
+    `${fmtSpeed(readSpeedMbps)} is the standalone sequential-read rating, not a console load-time guarantee. Console USB bandwidth, title support, and whether games run externally or must move to internal storage determine the experience.`,
   ]);
 }
 
@@ -165,28 +165,28 @@ function eliteProCreator(p: Product): DriveArchetype {
   const t100 = xferTime(p.write_speed_mbps, 100);
 
   const idealForPool = [
-    `8K and 4K video editors moving ${t50} project files between workstation and set`,
-    `Photographers transferring ${cap}+ catalogs during multi-day shoots`,
-    `Sound engineers transporting large multi-track session files`,
-    `Creative pros who shuttle work between Mac, PC, and iPad`,
-    `After Effects and motion graphics artists rendering directly to external storage`,
-    `Data scientists managing large training datasets on the go`,
-    `Video editors cutting proxy-free 8K footage from the drive`,
-    `DAW users streaming sample libraries directly from external storage`,
-    `Professionals who need AES 256-bit hardware encryption for sensitive client data on portable drives`,
-    `Users who push sustained transfers and need an aluminum enclosure for passive thermal management`,
+    `8K and 4K video editors moving large project files between compatible workstations; rated writes imply an idealized ${t50} for 50 GB before real-world overhead`,
+    `Photographers transferring large catalogs that benefit from ${cap} of external capacity`,
+    `Sound engineers transporting large multi-track session files between compatible hosts`,
+    `Creative pros who shuttle work between Mac, PC, and iPad hosts after confirming device support and choosing an appropriate file system`,
+    `After Effects and motion graphics artists using external storage for projects whose media and cache requirements fit the sustained connection`,
+    `Data scientists managing large datasets on the go with a separate backup for important work`,
+    `Video editors whose codec, timeline, and host bandwidth are verified to support direct external editing`,
+    `DAW users streaming sample libraries whose bandwidth and latency requirements are supported by the complete host connection`,
+    `Professionals comparing the published ${p.tbw.toLocaleString()} TBW endurance rating for frequent-transfer workflows`,
+    `Users with a compatible ${p.interface} host and cable who can use the drive's rated interface bandwidth`,
   ];
 
   const variant = Math.floor(Math.random() * 4);
   let speedProse: string;
   if (variant === 0) {
-    speedProse = `With ${read} sequential reads and ${write} sequential writes over ${p.interface}, this drive redefines what an external SSD can do. A 50GB 4K video project transfers in ${t50}; a 100GB RAW photo session moves in ${t100}.`;
+    speedProse = `The published ratings are ${read} sequential reads and ${write} sequential writes over ${p.interface}. At the rated write speed, idealized transfer times are ${t50} for 50 GB and ${t100} for 100 GB; host limits, cache behavior, file mix, and thermal conditions can increase real-world times.`;
   } else if (variant === 1) {
-    speedProse = `${read} reads and ${write} writes put this drive in elite territory. A 50GB file — think a Premiere Pro project folder with proxies — transfers in ${t50}, and a 100GB Lightroom catalog takes ${t100}. That's direct-edit performance without internal storage constraints.`;
+    speedProse = `${read} reads and ${write} writes are the drive's sequential specifications. Dividing 50 GB and 100 GB by the rated write speed gives theoretical minimums of ${t50} and ${t100}, respectively. Direct editing still depends on codec bitrate, timeline demands, and the complete host connection.`;
   } else if (variant === 2) {
-    speedProse = `Creative professionals working with large media files will appreciate ${read} reads and ${write} writes. Transferring a 50GB DaVinci Resolve project takes ${t50}, while a full 100GB RAW photo session moves in ${t100} — fast enough to eliminate proxy workflows entirely.`;
+    speedProse = `Creative professionals working with large media files can use the ${read} read and ${write} write ratings to estimate transfer potential. A 50 GB project has an idealized write time of ${t50}, and 100 GB has one of ${t100}; whether proxies are needed depends on the media and editing workload, not these ratings alone.`;
   } else {
-    speedProse = `This drive delivers ${read} reads and ${write} writes — speeds that make external storage feel like internal. Move a 50GB 4K project in ${t50} or a 100GB asset library in ${t100}. No waiting, no proxies, no bottlenecks.`;
+    speedProse = `This drive lists ${read} reads and ${write} writes over ${p.interface}. Those are peak sequential figures rather than guarantees of internal-SSD-like behavior: a 50 GB copy has a theoretical ${t50} floor at rated writes, while actual transfers and application performance vary with the host and workload.`;
   }
 
   const enduranceText = endurancePhrase(p.tbw);
@@ -217,17 +217,17 @@ function eliteProCreator(p: Product): DriveArchetype {
 
   blocks.push({
     type: "callout",
-    content: `${p.interface} delivers the bandwidth needed for seamless playback and editing of high-bitrate media directly from the drive — no file transfer required.`,
+    content: `${p.interface} can support direct editing when the host, cable, codec bitrate, and timeline requirements stay within the connection's sustained capabilities; the sequential rating alone does not guarantee seamless high-bitrate playback.`,
   });
 
   return {
     id: "elite-pro-creator",
     label: "Professional Creator",
     tagline: pick([
-      `The ${p.brand_name} ${p.name} delivers ${read} reads and ${write} writes — a top-tier ${p.interface} drive for demanding professional workflows.`,
-      `${read} reads / ${write} writes via ${p.interface}: the ${p.brand_name} ${p.name} is built for creators who cannot afford to wait on file transfers.`,
-      `Professional-grade ${p.interface} storage with ${read} reads and ${write} writes — the ${p.brand_name} ${p.name} keeps your creative workflow moving.`,
-      `The ${p.name} from ${p.brand_name} pushes ${read} reads and ${write} writes over ${p.interface} — purpose-built for creative professionals.`,
+      `The ${p.brand_name} ${p.name} lists ${read} sequential reads and ${write} sequential writes over ${p.interface}, with ${cap} of marketed capacity for media workflows.`,
+      `${read} reads / ${write} writes via ${p.interface}: the ${p.brand_name} ${p.name} offers rated sequential performance for creators moving large files between compatible hosts.`,
+      `${p.interface} storage with published ${read} reads and ${write} writes — the ${p.brand_name} ${p.name} provides ${cap} for creative files, with actual throughput determined by the whole connection and workload.`,
+      `The ${p.name} from ${p.brand_name} pairs ${cap} with published ${read} reads and ${write} writes over ${p.interface} for compatible professional workflows.`,
     ]),
     blocks,
   };
@@ -242,7 +242,7 @@ function consoleGaming(p: Product): DriveArchetype {
   const gameCountVariants = [
     `${cap} of storage holds an estimated ${gamesLow}-${gamesHigh} AAA titles, depending on install size. That's enough for an active rotation of multiplayer titles alongside a deep single-player backlog.`,
     `Roughly ${gamesLow}-${gamesHigh} AAA games fit on ${cap} — enough to keep your current rotation installed without juggling uninstalls every time a new title drops.`,
-    `${cap} translates to about ${gamesLow}-${gamesHigh} modern game installs. That's Call of Duty, Fortnite, your RPG of the month, and still room for a dozen indies.`,
+    `${cap} translates to about ${gamesLow}-${gamesHigh} modern game installs using an estimated 40-80 GB per title; updates, DLC, other files, and formatting change the usable total.`,
   ];
 
   const bestPairedPool = [
@@ -250,17 +250,16 @@ function consoleGaming(p: Product): DriveArchetype {
     "Gaming laptops where internal SSD space runs out fast",
     "Steam Deck and ROG Ally for portable game libraries on the go",
     "Rapid game switching without traditional HDD thrash",
-    "Nintendo Switch docked setups for faster load times",
+    "Nintendo Switch setups after confirming current external-storage support and formatting requirements",
     "PC gamers who want a dedicated game drive separate from the OS",
     "Game capture and streaming setups needing fast external storage",
-    "Multi-console households sharing a single game library drive",
+    "Multi-console households checking each system's formatting and title-support requirements before sharing a drive",
   ];
 
   const calloutVariants = [
-    "While USB-connected externals store and play Xbox Series X|S and PS5 titles, native internal SSDs may be required for full next-gen optimized performance on certain titles.",
-    "External USB drives work for playing Xbox and PlayStation games, but native internal NVMe storage is still required for Velocity Architecture and DirectStorage optimizations on some titles.",
-    "You can store and play current-gen console games from an external USB drive, but the fastest load times still come from the console's internal SSD for games built with DirectStorage or the PS5's custom architecture.",
-    "An NVMe-based external like this one still beats SATA-based externals for console use — expect 2-3x faster level loading and asset streaming compared to a SATA USB drive, even over the same USB interface.",
+    "Console support depends on the platform and title. PS5 and Xbox Series X|S restrict which games can run from USB storage, and some optimized titles must be moved to internal storage before play.",
+    "External USB storage rules differ between PS4, PS5, Xbox One, and Xbox Series X|S. Verify whether a specific title may run externally or must first be moved to the console's internal SSD.",
+    "A drive's sequential rating does not determine console compatibility or load time. Check the console manufacturer's current external-storage rules for each title you intend to play.",
   ];
 
   const speedCallout = consoleSpeedCallout(p.read_speed_mbps);
@@ -270,10 +269,9 @@ function consoleGaming(p: Product): DriveArchetype {
       type: "prose",
       title: pick(["Game-Ready Performance", "Built for Fast Loading", "Console-Class Speeds"]),
       content: pick([
-        `With ${read} reads and ${fmtSpeed(p.write_speed_mbps)} writes, the ${p.name} delivers load times that rival internal SSDs. Open-world asset streaming, fast travel, and level transitions all benefit from the jump over traditional HDD external storage.`,
-        `${read} reads means games load 3-5× faster than from an external HDD. The ${p.name} eliminates the lag between pressing start and being in the action — whether you are fast-traveling across a map or loading into a multiplayer match.`,
-        `Game storage with ${read} reads and ${fmtSpeed(p.write_speed_mbps)} writes cuts load times dramatically compared to HDDs. Open-world games benefit most — assets stream in faster, reducing texture pop-in and stutter.`,
-        `As an NVMe-based external, the ${p.name} loads games significantly faster than SATA-based USB drives — expect level transitions in roughly half the time versus a 550 MB/s SATA external, even on the same console USB port.`,
+        `The ${p.name} is rated at ${read} reads and ${fmtSpeed(p.write_speed_mbps)} writes. Console load times depend on the console's USB implementation, the title, and whether that title is allowed to run from external storage.`,
+        `Published sequential ratings of ${read} reads and ${fmtSpeed(p.write_speed_mbps)} writes describe the drive on a compatible host, not a guaranteed console load-time improvement. Verify platform support for each game.`,
+        `For a supported gaming PC or console workload, ${read} reads and ${fmtSpeed(p.write_speed_mbps)} writes provide the drive's rated transfer potential. Actual game streaming and level transitions vary with the host and title.`,
       ]),
     },
     {
@@ -298,11 +296,11 @@ function consoleGaming(p: Product): DriveArchetype {
     id: "console-gaming",
     label: "Console Expansion",
     tagline: pick([
-      `Expand your game library with the ${p.name} — ${cap} of ${read} NVMe storage purpose-built for consoles and gaming PCs.`,
-      `The ${p.brand_name} ${p.name} adds ${cap} of ${read} NVMe game storage — plug, format, and start downloading.`,
-      `${cap} at ${read} — the ${p.name} is the NVMe game drive that keeps up with your growing library.`,
-      `Game storage expanded: ${cap}, ${read} NVMe, and console-ready. The ${p.name} loads games fast and holds dozens of titles.`,
-      `NVMe-powered game storage: ${cap} at ${read} — faster than any SATA external and built for today's sprawling game libraries.`,
+      `Expand your game library with the ${p.name} — ${cap} of external storage with published ${read} reads for compatible hosts.`,
+      `The ${p.brand_name} ${p.name} adds ${cap} of external game storage with ${read} rated reads; verify each console's formatting and title-support rules.`,
+      `${cap} at ${read} rated reads — the ${p.name} provides external capacity for a growing game library on supported systems.`,
+      `Game storage expanded: ${cap}, ${read} rated reads, and an estimated ${gamesLow}-${gamesHigh} AAA-sized installs before formatting and other files.`,
+      `${cap} of external storage with published ${read} reads for gaming PCs and consoles whose current external-storage rules support the intended titles.`,
     ]),
     blocks,
   };
@@ -314,31 +312,30 @@ function ruggedPortable(p: Product): DriveArchetype {
   const write = fmtSpeed(p.write_speed_mbps);
 
   const builtForProse = [
-    `Unlike bare internal drives or fragile externals, the ${p.name} is engineered for the field. Drop-tested and sealed against dust and water ingress, it survives the bumps of daily commuting, coffee shop tables, and outdoor shoots.`,
-    `The ${p.name} is built for real-world conditions — not just a desk. IP-rated dust and water resistance, drop protection, and a reinforced casing mean it handles the accidental knock, the coffee spill, and the packed bag.`,
-    `Built for the field and weather-sealed, the ${p.name} shrugs off what would ruin a standard external drive. Rain, dust, drops from pocket height — this drive keeps your data safe when conditions get rough.`,
-    `Rugged by design: the ${p.name} survives 2-meter drops, water immersion, and dust ingress. It is built for photographers in the field, contractors on site, and anyone whose storage leaves the desk.`,
+    `The ${p.name} is positioned as a rugged-class external drive for travel and field work. Review the manufacturer's exact ingress, drop, and handling ratings rather than assuming every rugged-class model has the same protection.`,
+    `The ${p.name} is intended for users who need storage outside a desk environment. Check its documented enclosure and durability specifications for the precise dust, water, and drop protection provided.`,
+    `For commuting and location work, the ${p.name} offers a rugged-oriented design. Protection limits vary by model, so confirm the manufacturer's published test conditions and exclusions before exposing it to rough conditions.`,
   ];
 
   const idealForPool = [
     "Outdoor photographers and drone pilots backing up in the field without a laptop",
     "Field service technicians collecting data on site",
-    "Students and commuters tossing a drive in a bag without a protective case",
+    "Students and commuters comparing documented drop and ingress protection for storage carried in a bag",
     "Adventurers and travelers who need storage that survives the journey",
     "Journalists and documentarians working in unpredictable environments",
     "Construction and industrial sites where dust and drops are routine",
     "Videographers shooting on location who need weather-resistant backup",
     "Anyone who wants storage that keeps up with an active, on-the-go lifestyle",
-    "Field workers handling sensitive data who need AES 256-bit hardware encryption on a rugged drive",
+    "Field workers comparing the published endurance and warranty specifications for regular off-site backups",
   ];
 
   const speedNote = p.read_speed_mbps > 1000
     ? pick([
-        `Despite its tough exterior, the ${p.name} delivers ${read} reads and ${write} writes — you do not have to sacrifice speed for durability.`,
-        `Rugged does not mean slow: ${read} reads and ${write} writes mean this drive handles 4K video playback and large file transfers just as well as non-rugged alternatives.`,
-        `Durability meets performance: ${read} reads and ${write} writes in a package that survives drops and dunks. Most rugged drives at this price point cannot match these speeds.`,
+        `Alongside its rugged-oriented design, the ${p.name} publishes ${read} sequential reads and ${write} sequential writes; actual transfer performance depends on the host and workload.`,
+        `The ${p.name} pairs a travel-focused design with rated ${read} reads and ${write} writes. Direct-edit suitability depends on codec bitrate and sustained host performance as well as these figures.`,
+        `For field backups, the ${p.name} lists ${read} reads and ${write} writes. Review both the rated transfer figures and the manufacturer's documented durability limits.`,
       ])
-    : `Despite its tough exterior, the ${p.name} delivers ${read} reads and ${write} writes — fast enough for 4K video playback, large file transfers, and daily backups.`;
+    : `The ${p.name} pairs its rugged-oriented design with ${read} rated reads and ${write} rated writes for compatible backup and transfer workloads.`;
 
   const endurance = endurancePhrase(p.tbw);
   const warranty = warrantyPhrase(p.warranty_years);
@@ -362,9 +359,9 @@ function ruggedPortable(p: Product): DriveArchetype {
     {
       type: "callout",
       content: pick([
-        `${cap} of rugged, pocket-sized storage means less time worrying about your gear and more time focused on your work.`,
-        `${cap} of weather-sealed storage that fits in a pocket. The ${p.name} goes where you go — no case required.`,
-        `Portable, durable, ${cap} — the ${p.name} is the drive you grab when you head out the door and never think about again.`,
+        `${cap} of rugged-oriented external storage for travel; use appropriate protection and keep a separate backup of important data.`,
+        `${cap} of portable capacity for off-site work, with the manufacturer's documented durability limits checked before travel.`,
+        `Portable, rugged-oriented ${cap} storage for users who compare both capacity and documented protection ratings.`,
       ]),
     },
   ];
@@ -373,11 +370,10 @@ function ruggedPortable(p: Product): DriveArchetype {
     id: "rugged-portable",
     label: "Rugged & Portable",
     tagline: pick([
-      `The ${p.name} brings ${cap} of ${read} storage that is built to survive drops, dust, and water — your data follows you anywhere.`,
-      `${cap} of ${read} rugged storage — the ${p.brand_name} ${p.name} is built for the field, not just the desk.`,
-      `Drop-tested, sealed, and ${cap} of ${read} fast — the ${p.name} is the rugged drive that keeps pace with an active workflow.`,
-      `Rugged, portable, and ${read} fast: the ${p.name} protects ${cap} of data through whatever the day throws at it.`,
-      `${cap} rugged NVMe storage with AES 256-bit hardware encryption — the ${p.name} keeps your data safe from drops and prying eyes alike.`,
+      `The ${p.name} brings ${cap} of rugged-oriented storage with published ${read} reads for compatible travel and field workflows.`,
+      `${cap} of rugged-oriented storage with ${read} rated reads — check the manufacturer's exact durability and handling specifications.`,
+      `Rugged-oriented ${cap} storage with published ${read} reads for users who need external capacity away from a desk.`,
+      `Rugged, portable ${cap} storage with ${read} rated reads; actual protection depends on the manufacturer's stated test conditions and proper handling.`,
     ]),
     blocks,
   };
@@ -390,11 +386,9 @@ function highspeedUsbPro(p: Product): DriveArchetype {
   const t50 = xferTime(p.write_speed_mbps, 50);
 
   const proseVariants = [
-    `USB 3.2 Gen 2×2 unlocks a 20 Gbps pipeline, and the ${p.name} uses every bit of it. With ${read} reads and ${write} writes, this drive handles 4K and 6K video editing directly from the drive — a 50GB file transfers in ${t50}, making it a strong alternative to Thunderbolt solutions for professionals on a budget.`,
-    `The ${p.brand_name} ${p.name} harnesses USB 3.2 Gen 2×2 to deliver ${read} reads and ${write} writes — a fraction of the cost of Thunderbolt storage with comparable real-world throughput for most creative workflows.`,
-    `${read} reads and ${write} writes over USB 3.2 Gen 2×2 put the ${p.name} in a sweet spot: faster than any standard USB drive, without the premium Thunderbolt tax. Edit 4K video directly from the drive and move large project files in seconds.`,
-    `Think of the ${p.name} as Thunderbolt performance without the Thunderbolt price. ${read} reads and ${write} writes over USB 3.2 Gen 2×2 handle 4K/6K video, massive photo catalogs, and frequent large file transfers with room to spare.`,
-    `This NVMe drive over Gen 2×2 leaves SATA-based USB drives in the dust — expect 3-4x the throughput of a 550 MB/s SATA external. ${read} reads and ${write} writes put it in Thunderbolt-adjacent territory for a fraction of the cost.`,
+    `USB 3.2 Gen 2×2 provides up to 20 Gbps of interface bandwidth on a compatible host. The ${p.name} publishes ${read} reads and ${write} writes; at rated writes, 50 GB has an idealized transfer floor of ${t50} before real-world overhead.`,
+    `The ${p.brand_name} ${p.name} lists ${read} reads and ${write} writes over USB 3.2 Gen 2×2. Direct video editing depends on codec bitrate, sustained cache behavior, and the complete host connection rather than the interface label alone.`,
+    `${read} reads and ${write} writes are the ${p.name}'s published sequential figures over USB 3.2 Gen 2×2. Compare those ratings with your host support and workload instead of treating them as sustained-write measurements.`,
   ];
 
   const whoItServesPool = [
@@ -402,12 +396,12 @@ function highspeedUsbPro(p: Product): DriveArchetype {
     "Professionals who move large files between Mac and PC daily",
     `Users with Gen 2×2-capable hardware wanting maximum USB throughput`,
     `Photographers managing ${cap}+ photo and video libraries on the go`,
-    "Video editors who need fast external storage but cannot justify Thunderbolt prices",
+    "Video editors comparing rated interface bandwidth and sustained-write requirements for external storage",
     "IT professionals deploying bootable external drives for diagnostics and recovery",
     "Creative teams sharing project files between workstations without a NAS",
     "Power users who want the fastest USB drive their laptop supports",
-    "Professionals who need AES 256-bit encryption on a high-speed NVMe external",
-    "Users who prioritize aluminum enclosure construction for sustained write performance",
+    `Professionals comparing the published ${p.tbw.toLocaleString()} TBW endurance rating for frequent large transfers`,
+    `Users verifying that their host and cable support ${p.interface} before relying on its rated bandwidth`,
   ];
 
   const hostNote = hostPortCallout(p.interface);
@@ -420,12 +414,8 @@ function highspeedUsbPro(p: Product): DriveArchetype {
     },
     {
       type: "prose",
-      title: pick(["Universal Compatibility", "Works Everywhere", "Port Flexibility"]),
-      content: pick([
-        `Unlike Thunderbolt drives, the ${p.name} works with any USB-C or USB-A port, though Gen 2×2 speeds require a compatible host port. Connected to a standard USB 3.2 Gen 2 port, it still delivers up to 10 Gbps — enough for fast backups and everyday transfers.`,
-        `The ${p.name} is backward compatible with every USB-C and USB-A port in existence. You only get the full 20 Gbps with a Gen 2×2 host, but it is still a fast 10 Gbps drive on standard USB-C — no special hardware required.`,
-        `Plug the ${p.name} into any USB port and it works. For the full 20 Gbps, you need a Gen 2×2 host port — but even on standard USB 3.2 Gen 2, you get 10 Gbps of fast, reliable throughput.`,
-      ]),
+      title: "Port Compatibility",
+      content: `Rated ${p.interface} performance requires a compatible host port and cable. Other USB connections may negotiate a lower rate or have different format support, so verify the computer and cable specifications rather than relying on connector shape alone.`,
     },
     {
       type: "bullets",
@@ -442,10 +432,10 @@ function highspeedUsbPro(p: Product): DriveArchetype {
     id: "highspeed-usb-pro",
     label: "High-Speed USB Pro",
     tagline: pick([
-      `The ${p.brand_name} ${p.name} delivers ${write} writes and ${cap} capacity — pro-grade speed without the Thunderbolt price premium.`,
-      `${read} reads, ${write} writes, ${cap} — the ${p.name} is the sweet spot between speed and value over USB 3.2 Gen 2×2.`,
-      `Pro-grade USB storage: the ${p.name} hits ${read} reads and ${write} writes for a fraction of Thunderbolt pricing.`,
-      `The ${p.brand_name} ${p.name} brings ${read} reads and ${cap} capacity over USB 3.2 Gen 2×2 — fast enough for professionals, priced for everyone else.`,
+      `The ${p.brand_name} ${p.name} publishes ${write} writes and ${cap} capacity for compatible high-bandwidth USB workflows.`,
+      `${read} rated reads, ${write} rated writes, and ${cap} capacity over USB 3.2 Gen 2×2 with a compatible host and cable.`,
+      `High-bandwidth USB storage: the ${p.name} lists ${read} reads and ${write} writes for supported Gen 2×2 systems.`,
+      `The ${p.brand_name} ${p.name} pairs ${cap} with published ${read} reads over USB 3.2 Gen 2×2 for users with compatible hardware.`,
     ]),
     blocks,
   };
@@ -458,9 +448,9 @@ function budgetEveryday(p: Product): DriveArchetype {
 
   const proseVariants = [
     `With ${read} reads and ${write} writes over a USB-C connection, the ${p.name} delivers reliable performance for daily computing needs. Backing up documents, transferring photos from a laptop to a desktop, or storing a media library — it handles routine tasks with consistent speed.`,
-    `The ${p.brand_name} ${p.name} offers ${read} reads and ${write} writes — enough for everyday computing without breaking the bank. System backups, file transfers between machines, and external media storage all run smoothly.`,
-    `At ${read} reads and ${write} writes, the ${p.name} is not trying to set speed records — it is trying to be the drive you reach for every day. And it succeeds: fast enough for backups and file transfers, cheap enough to buy without thinking twice.`,
-    `${read} reads and ${write} writes cover everything a typical user needs: Time Machine backups, document archives, photo libraries, and game installs. The ${p.name} is the drive you plug in and forget about — it just works.`,
+    `The ${p.brand_name} ${p.name} publishes ${read} reads and ${write} writes for routine backup, file-transport, and media-storage workloads on a compatible host.`,
+    `At ${read} rated reads and ${write} rated writes, the ${p.name} is positioned for everyday storage rather than maximum sequential throughput. Actual transfer time depends on the host, file mix, and sustained behavior.`,
+    `${read} reads and ${write} writes are the published sequential figures for everyday tasks such as document archives, photo libraries, and backups; verify device and file-system compatibility before use.`,
   ];
 
   const greatForPool = [
@@ -472,14 +462,13 @@ function budgetEveryday(p: Product): DriveArchetype {
     "Bootable recovery or OS installation media",
     "Media server staging — downloading and organizing files before archiving",
     "A shared family drive for documents, photos, and homework files",
-    "Users who want AES 256-bit hardware encryption without paying pro-tier prices",
+    `Users comparing the published ${p.warranty_years}-year warranty and ${p.tbw.toLocaleString()} TBW endurance rating for routine backups`,
   ];
 
   const speedCompareVariants = [
-    `${read} reads are typical of a SATA SSD in an external enclosure — noticeably faster than any external HDD, yet well below the speed of Gen 2×2 or Thunderbolt drives. For most daily tasks, this is more than enough.`,
-    `This drive performs like a SATA SSD over USB — roughly 5-6× faster than an external HDD for random reads, but not in the same league as NVMe-based externals. For documents, photos, and backups, the difference is academic.`,
-    `In the speed hierarchy, the ${p.name} sits above HDDs and below NVMe. Think of it as a SATA SSD in your pocket — fast enough for 95% of daily tasks at a fraction of the cost of the fastest USB drives.`,
-    `SATA-based externals like the ${p.name} are the sensible choice when NVMe speed is overkill — the 550 MB/s ceiling is plenty for system backups, media playback, and document storage, and the savings are significant.`,
+    `${read} is the published sequential-read rating. It is useful for comparing everyday transfer potential, but actual speed varies with the host, cable, file mix, and sustained-drive behavior.`,
+    `The ${p.name} is positioned for routine storage rather than the highest sequential ratings. For documents, photos, and backups, compare its published read/write figures with the age and interface of the drive you are replacing.`,
+    `For everyday use, consider the ${p.name}'s rated throughput alongside capacity, endurance, warranty, and host compatibility rather than assuming a fixed real-world multiplier over another drive.`,
   ];
 
   const endurance = endurancePhrase(p.tbw);
@@ -495,7 +484,7 @@ function budgetEveryday(p: Product): DriveArchetype {
     },
     {
       type: "prose",
-      title: pick(["Practical, No-Compromise Design", "Built for Real Life", "Simple, Affordable, Dependable"]),
+      title: pick(["Practical, Capacity-Focused Design", "Built for Everyday Backups", "Simple, Portable Storage"]),
       content: `${cap} of storage provides generous headroom for everyday files. The compact, lightweight design slips into any bag pocket. ${endurance} ${warranty}`,
     },
     {
@@ -517,10 +506,10 @@ function budgetEveryday(p: Product): DriveArchetype {
     id: "budget-everyday",
     label: "Everyday Storage",
     tagline: pick([
-      `Reliable ${cap} storage with ${read} reads — the ${p.name} is a practical, affordable choice for daily backups and file transport.`,
-      `${cap} of ${read} storage for everyday use — the ${p.brand_name} ${p.name} delivers reliable performance without the premium price tag.`,
-      `The ${p.name}: ${cap}, ${read} reads, ${write} writes, and a price that makes it an easy choice for daily backups and file transport.`,
-      `Everyday external storage done right: ${cap} capacity, ${read} reads, and the reliability you expect from ${p.brand_name}.`,
+      `${cap} of everyday external storage with published ${read} reads for compatible backup and file-transport workloads.`,
+      `${cap} of storage with ${read} rated reads — the ${p.brand_name} ${p.name} provides published specifications for routine external storage.`,
+      `The ${p.name}: ${cap}, ${read} rated reads, ${write} rated writes, and a ${p.warranty_years}-year published warranty for everyday backup planning.`,
+      `Everyday external storage: ${cap} capacity with published ${read} reads and ${write} writes from ${p.brand_name}.`,
     ]),
     blocks,
   };

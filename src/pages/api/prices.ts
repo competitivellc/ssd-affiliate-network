@@ -38,6 +38,9 @@ export const GET: APIRoute = async ({ locals, request }) => {
       marketplace,
       inStockOnly: false,
       maxAgeHours: 24,
+      // Public pricing metadata must be genuinely fresh. Link rendering elsewhere
+      // deliberately uses older rows because Special Links have no freshness TTL.
+      requireFresh: true,
     });
     if (retailer) {
       prices = prices.filter((p) => p.retailer === retailer);

@@ -22,7 +22,8 @@ if (!product) {
   return Astro.redirect("/404");
 }
 
-// Freshness-filtered prices for the comparison block + per-retailer price.
+// Stored rows supply Special Links only. They are not a current price or
+// availability feed and must not be presented as one.
 const livePrices = await getProductPricesFresh(db, product.id, { marketplace, inStockOnly: false });
 const retailerPrice = livePrices.find((p) => p.retailer === retailerName);
 // If retailer is Amazon, also surface the lowest-used Amazon price per Pol §2(b) line 331.
@@ -31,8 +32,8 @@ const amazonUsed = retailerName === "Amazon"
   : null;
 const otherLiveRetailers = livePrices.filter((p) => p.retailer !== retailerName);
 
-// If no fresh row for the requested retailer, redirect to the product page
-// (where the staleness fallback handles the no-data case) rather than 404.
+// If no link row exists for the requested retailer, redirect to the product page
+// rather than 404. This does not make a stock or availability claim.
 if (!retailerPrice) {
   return Astro.redirect(`/products/${product.slug}`);
 }
@@ -45,28 +46,7 @@ const relatedProducts = product.category_id
   ? await getRelatedProducts(db, tenant.id, product.category_id, product.id)
   : [];
 
-const productUrl = `https://${hostname}/products/${product.slug}/${retailerSlug}`;
 const canonicalUrl = `https://${hostname}/products/${product.slug}`;
-
-const retailerInfo: Record<string, { shipping: string; returns: string; perks: string[] }> = {
-  amazon: {
-    shipping: "Free shipping on orders over $25 for most items. Prime members get free 2-day shipping.",
-    returns: "30-day return policy. Most items can be returned within 30 days of delivery for a full refund.",
-    perks: ["Prime eligible", "Subscribe & Save discounts", "Amazon Pay later options", "Same-day delivery in select areas"],
-  },
-  "bh-photo": {
-    shipping: "Free standard shipping on most orders. Expedited shipping available at checkout.",
-    returns: "30-day return policy with no restocking fees. Items must be in original packaging.",
-    perks: ["No sales tax in most states", "Expert product support", "Price match guarantee", "Educational discounts available"],
-  },
-  newegg: {
-    shipping: "Free shipping on qualifying orders. Newegg Premier members get free expedited shipping.",
-    returns: "30-day return policy. Items must be in original condition with all accessories.",
-    perks: ["Newegg Premier benefits", "Shell Shocker deals", "Combo discounts", "Marketplace seller options"],
-  },
-};
-
-const info = retailerInfo[retailerSlug!];
 
 const productJsonLd: Record<string, unknown> = {
   "@context": "https://schema.org/",
@@ -80,21 +60,13 @@ const productJsonLd: Record<string, unknown> = {
     "@type": "Brand",
     name: product.brand_name,
   },
-  offers: {
-    "@type": "Offer",
-    url: productUrl,
-    availability: retailerPrice.in_stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-    seller: {
-      "@type": "Organization",
-      name: retailerName,
-    },
-  },
+  // No Offer: the stored link row is not an authorized live availability feed.
 };
 ---
 
 <BaseLayout
   title={`${product.name} at ${retailerName} - Review & Specs`}
-  description={`${product.name} available at ${retailerName}. Compare prices across retailers. ${product.capacity_gb >= 1000 ? `${(product.capacity_gb / 1000).toFixed(0)}TB` : `${product.capacity_gb}GB`} ${product.interface} external SSD with ${product.read_speed_mbps} MB/s read speeds.`}
+  description={`${product.name} specifications and retailer information. Compare this ${product.capacity_gb >= 1000 ? `${(product.capacity_gb / 1000).toFixed(0)}TB` : `${product.capacity_gb}GB`} ${product.interface} external SSD rated at ${product.read_speed_mbps} MB/s reads, then check ${retailerName} for current pricing and availability.`}
   jsonLd={productJsonLd}
 >
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
@@ -168,30 +140,15 @@ const productJsonLd: Record<string, unknown> = {
           <h2 class="text-xl font-semibold text-surface-900 mb-3">Why Buy {product.name} at {retailerName}?</h2>
           <div class="space-y-4 text-surface-700 leading-relaxed">
             <p>
-              The {product.name} is available at {retailerName}. Click through to view the current price and availability.
+              Review the {product.name} specifications below, then check {retailerName} for its current price, availability, shipping, and return terms.
               This {product.capacity_gb >= 1000 ? `${(product.capacity_gb / 1000).toFixed(0)}TB` : `${product.capacity_gb}GB`} external SSD
               features {product.interface} connectivity with sequential read speeds up to {product.read_speed_mbps.toLocaleString()} MB/s
               and write speeds up to {product.write_speed_mbps.toLocaleString()} MB/s.
             </p>
 
             <div class="rounded-lg border border-surface-200 bg-surface-50 p-4">
-              <h3 class="text-sm font-semibold text-surface-800 mb-2">Shipping & Returns at {retailerName}</h3>
-              <p class="text-sm text-surface-700 mb-2">{info.shipping}</p>
-              <p class="text-sm text-surface-700">{info.returns}</p>
-            </div>
-
-            <div class="rounded-lg border border-surface-200 bg-surface-50 p-4">
-              <h3 class="text-sm font-semibold text-surface-800 mb-2">{retailerName} Perks</h3>
-              <ul class="space-y-1">
-                {info.perks.map((perk) => (
-                  <li class="flex items-start gap-2 text-sm text-surface-700">
-                    <svg aria-hidden="true" class="w-4 h-4 mt-0.5 shrink-0 text-surface-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                    </svg>
-                    {perk}
-                  </li>
-                ))}
-              </ul>
+              <h3 class="text-sm font-semibold text-surface-800 mb-2">Retailer Terms</h3>
+              <p class="text-sm text-surface-700">Shipping, returns, taxes, promotions, and product support vary by retailer, destination, and account. Review the current terms on {retailerName}'s site before purchasing.</p>
             </div>
 
             {product.description && (
@@ -208,7 +165,6 @@ const productJsonLd: Record<string, unknown> = {
                 <div class={`flex items-center justify-between rounded-lg border p-4 ${price.retailer === retailerName ? "border-blue-300 bg-blue-50" : "border-surface-200"}`}>
                   <div>
                     <p class="font-medium text-surface-900">{price.retailer}</p>
-                    <p class="text-sm text-surface-700">{price.in_stock ? "In Stock" : "Out of Stock"}</p>
                   </div>
                   <div class="text-right">
                     <p class="text-lg font-semibold text-blue-800">Check {price.retailer}</p>
@@ -248,11 +204,9 @@ const productJsonLd: Record<string, unknown> = {
         <div class="sticky top-8 space-y-4">
           <div class="rounded-xl border border-surface-300 p-5">
             <div class="text-center mb-4">
-              <p class="text-sm text-surface-700">Available at {retailerName}</p>
-              <p class="text-3xl font-bold text-surface-900">Buy Now</p>
-              <p class={`text-sm mt-1 ${retailerPrice.in_stock ? "text-emerald-700" : "text-red-700"}`}>
-                {retailerPrice.in_stock ? "In Stock" : "Out of Stock"}
-              </p>
+              <p class="text-sm text-surface-700">{retailerName}</p>
+              <p class="text-3xl font-bold text-surface-900">Where to Buy</p>
+              <p class="text-sm mt-1 text-surface-700">Check the retailer for current pricing and availability.</p>
             </div>
             {retailerPrice.in_stock ? (
               <GeoAffiliateLink
@@ -265,7 +219,7 @@ const productJsonLd: Record<string, unknown> = {
               />
             ) : (
               <p class="text-sm text-surface-700 text-center py-3 border border-surface-300 rounded-lg">
-                Currently out of stock at {retailerName}
+                Check {retailerName} for current price and availability.
               </p>
             )}
             <p class="text-xs text-surface-500 italic text-center mt-3">
@@ -326,7 +280,7 @@ const productJsonLd: Record<string, unknown> = {
                       className="text-xs"
                     />
                   ) : (
-                    <span class="text-xs font-medium text-blue-800">Current</span>
+                    <span class="text-xs font-medium text-blue-800">Selected retailer</span>
                   )}
                 </div>
               ))}

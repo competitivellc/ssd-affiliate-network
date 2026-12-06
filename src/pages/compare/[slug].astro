@@ -69,10 +69,10 @@ const faqItems = [
   {
     question: `Which is better, ${productA.name} or ${productB.name}?`,
     answer: productA.overall_score > productB.overall_score
-      ? `The ${productA.name} scores ${productA.overall_score.toFixed(1)}/10 compared to ${productB.overall_score.toFixed(1)}/10 for the ${productB.name}. Our expert analysis favors the ${productA.name} for its superior ${productA.read_speed_mbps > productB.read_speed_mbps ? "speed" : "value"}.`
+      ? `The ${productA.name} scores ${productA.overall_score.toFixed(1)}/10 compared to ${productB.overall_score.toFixed(1)}/10 for the ${productB.name}. Our editorial assessment favors the ${productA.name} for its stronger ${productA.read_speed_mbps > productB.read_speed_mbps ? "rated read performance" : "overall specification profile"}.`
       : productB.overall_score > productA.overall_score
-        ? `The ${productB.name} scores ${productB.overall_score.toFixed(1)}/10 compared to ${productA.overall_score.toFixed(1)}/10 for the ${productA.name}. Our expert analysis favors the ${productB.name} for its superior ${productB.read_speed_mbps > productA.read_speed_mbps ? "speed" : "value"}.`
-        : `Both drives score ${productA.overall_score.toFixed(1)}/10 in our expert testing. The best choice depends on your specific needs.`,
+        ? `The ${productB.name} scores ${productB.overall_score.toFixed(1)}/10 compared to ${productA.overall_score.toFixed(1)}/10 for the ${productA.name}. Our editorial assessment favors the ${productB.name} for its stronger ${productB.read_speed_mbps > productA.read_speed_mbps ? "rated read performance" : "overall specification profile"}.`
+        : `Both drives score ${productA.overall_score.toFixed(1)}/10 in our editorial assessment. The best choice depends on your specific needs.`,
   },
   {
     question: `What's the difference between ${productA.name} and ${productB.name}?`,
@@ -87,12 +87,12 @@ const faqItems = [
         : `Both drives offer the same ${productA.read_speed_mbps.toLocaleString()} MB/s read speeds.`,
   },
   {
-    question: `Which has better value, ${productA.name} or ${productB.name}?`,
+    question: `Which scores higher in your evaluation, ${productA.name} or ${productB.name}?`,
     answer: productA.overall_score > productB.overall_score
-      ? `The ${productA.name} scores higher (${productA.overall_score.toFixed(1)} vs ${productB.overall_score.toFixed(1)}/10), indicating better overall value in our evaluation. Check both models on the retailer's site for the latest details.`
+      ? `The ${productA.name} scores higher (${productA.overall_score.toFixed(1)} vs ${productB.overall_score.toFixed(1)}/10) in our editorial assessment. This is not a live-price ranking; check current retailer pricing and availability before deciding.`
       : productB.overall_score > productA.overall_score
-        ? `The ${productB.name} scores higher (${productB.overall_score.toFixed(1)} vs ${productA.overall_score.toFixed(1)}/10), indicating better overall value in our evaluation. Check both models on the retailer's site for the latest details.`
-        : `Both drives score the same in our evaluation. Consider features, endurance, and warranty to determine which suits your needs better.`,
+        ? `The ${productB.name} scores higher (${productB.overall_score.toFixed(1)} vs ${productA.overall_score.toFixed(1)}/10) in our editorial assessment. This is not a live-price ranking; check current retailer pricing and availability before deciding.`
+        : `Both drives score the same in our editorial assessment. Consider features, endurance, warranty, and current retailer pricing to determine which suits your needs better.`,
   },
 ];
 
@@ -167,8 +167,8 @@ function capacityLabel(gb: number): string {
 const compareSlugTitle = `${productA.name} vs ${productB.name}: Which ${tenantNoun} SSD Is Faster & Better Value? (${currentYear})`;
 
 const compareSlugMeta = speedWinner
-  ? `${speedWinner.name} is faster (${speedWinner.read_speed_mbps.toLocaleString()} MB/s). ${productA.name}: ${productA.read_speed_mbps.toLocaleString()}/${productA.write_speed_mbps.toLocaleString()} MB/s, ${capacityLabel(productA.capacity_gb)}, ${productA.interface}. ${productB.name}: ${productB.read_speed_mbps.toLocaleString()}/${productB.write_speed_mbps.toLocaleString()} MB/s, ${capacityLabel(productB.capacity_gb)}, ${productB.interface}. See which to buy — scores, specs & current price.`
-  : `${productA.name} vs ${productB.name} — ${productA.read_speed_mbps.toLocaleString()} MB/s vs ${productB.read_speed_mbps.toLocaleString()} MB/s reads. Compare capacity, endurance, writes, and overall score to choose the right ${tenantNoun.toLowerCase()} SSD. Specs and current prices.`;
+  ? `${speedWinner.name} is faster (${speedWinner.read_speed_mbps.toLocaleString()} MB/s). ${productA.name}: ${productA.read_speed_mbps.toLocaleString()}/${productA.write_speed_mbps.toLocaleString()} MB/s, ${capacityLabel(productA.capacity_gb)}, ${productA.interface}. ${productB.name}: ${productB.read_speed_mbps.toLocaleString()}/${productB.write_speed_mbps.toLocaleString()} MB/s, ${capacityLabel(productB.capacity_gb)}, ${productB.interface}. See which to buy — editorial scores, specifications, and retailer links.`
+  : `${productA.name} vs ${productB.name} — ${productA.read_speed_mbps.toLocaleString()} MB/s vs ${productB.read_speed_mbps.toLocaleString()} MB/s reads. Compare capacity, endurance, writes, and overall score to choose the right ${tenantNoun.toLowerCase()} SSD. Specifications and retailer links.`;
 
 // H1 mirrors title without the year (already signaled via the spec table).
 const compareSlugH1 = `${productA.name} vs ${productB.name} — Which ${tenantNoun} SSD Is Faster & Better Value?`;
@@ -185,17 +185,17 @@ const BING_SLUG_MAP: Record<string, { title: string; h1: string; meta: string }>
   "portablessds-crucial-x9-pro-vs-samsung-t7-shield-portable": {
     title: "Crucial X9 Pro vs Samsung T7 Shield: Speed & Price",
     h1: "Crucial X9 Pro vs Samsung T7 Shield: Speed & Price",
-    meta: `Crucial X9 Pro vs Samsung T7 Shield head-to-head — speed, specs & current price. ${speedWinner ? `${speedWinner.name} is faster (${speedWinner.read_speed_mbps.toLocaleString()} MB/s reads).` : "Read speeds are level."} Scores, capacity options & Amazon price for both portable SSDs.`,
+    meta: `Crucial X9 Pro vs Samsung T7 Shield head-to-head — speed and specifications. ${speedWinner ? `${speedWinner.name} is faster (${speedWinner.read_speed_mbps.toLocaleString()} MB/s reads).` : "Read speeds are level."} Compare editorial scores, capacity options, and where to buy.`,
   },
   "portablessds-samsung-t9-portable-vs-sandisk-extreme-pro-portable": {
     title: "Samsung T9 vs SanDisk Extreme Pro: Which Is Faster?",
     h1: "Samsung T9 vs SanDisk Extreme Pro: Which Is Faster?",
-    meta: `Samsung T9 vs SanDisk Extreme Pro — ${speedWinner ? `${speedWinner.name} is faster at ${speedWinner.read_speed_mbps.toLocaleString()} MB/s reads` : "comparable read speeds"}. Side-by-side specs, scores & the current Amazon price for both portable SSDs.`,
+    meta: `Samsung T9 vs SanDisk Extreme Pro — ${speedWinner ? `${speedWinner.name} is faster at ${speedWinner.read_speed_mbps.toLocaleString()} MB/s reads` : "comparable read speeds"}. Compare side-by-side specifications, editorial scores, and where to buy.`,
   },
   "portablessds-samsung-t7-shield-portable-vs-sandisk-extreme-pro-portable": {
     title: "Samsung T7 Shield vs SanDisk Extreme Pro: Speed & Price",
     h1: "Samsung T7 Shield vs SanDisk Extreme Pro: Speed & Price",
-    meta: `Samsung T7 Shield vs SanDisk Extreme Pro head-to-head — speed, ruggedness & current price. ${speedWinner ? `${speedWinner.name} leads on read speed (${speedWinner.read_speed_mbps.toLocaleString()} MB/s).` : "Read speeds are level."} Full specs, scores & Amazon price.`,
+    meta: `Samsung T7 Shield vs SanDisk Extreme Pro head-to-head — speed, ruggedness, and specifications. ${speedWinner ? `${speedWinner.name} leads on read speed (${speedWinner.read_speed_mbps.toLocaleString()} MB/s).` : "Read speeds are level."} Compare editorial scores and where to buy.`,
   },
 };
 
@@ -224,11 +224,11 @@ if (bingOverride) {
   var finalH1 = bingOverride.h1;
   var finalMeta = bingOverride.meta;
 } else if (slug && HIGH_INTENT_H2H_SLUGS.has(slug)) {
-  const overrideTitle = `${productA.name} vs ${productB.name} [${currentYear}]: Specs, Speed & Best Price`;
+  const overrideTitle = `${productA.name} vs ${productB.name} [${currentYear}]: Specs & Speed`;
   const overrideH1 = `${productA.name} vs ${productB.name}: Which ${tenantNoun} SSD Wins in ${currentYear}?`;
   const overrideMeta = speedWinner
-    ? `The ${speedWinner.name} wins our head-to-head (${speedWinner.overall_score.toFixed(1)}/10 vs ${loser.overall_score.toFixed(1)}/10). ${productA.name} reads ${productA.read_speed_mbps.toLocaleString()} MB/s; ${productB.name} reads ${productB.read_speed_mbps.toLocaleString()} MB/s. See side-by-side specs, capacity options, and the current Amazon price.`
-    : `${productA.name} vs ${productB.name} head-to-head. ${productA.read_speed_mbps.toLocaleString()} MB/s vs ${productB.read_speed_mbps.toLocaleString()} MB/s reads. See full specs, capacity options, and the current Amazon price for both.`;
+    ? `The ${speedWinner.name} leads our editorial comparison (${speedWinner.overall_score.toFixed(1)}/10 vs ${loser.overall_score.toFixed(1)}/10). ${productA.name} reads ${productA.read_speed_mbps.toLocaleString()} MB/s; ${productB.name} reads ${productB.read_speed_mbps.toLocaleString()} MB/s. Compare side-by-side specifications, capacity options, and where to buy.`
+    : `${productA.name} vs ${productB.name} head-to-head. ${productA.read_speed_mbps.toLocaleString()} MB/s vs ${productB.read_speed_mbps.toLocaleString()} MB/s reads. Compare full specifications, capacity options, and where to buy.`;
   var finalTitle = overrideTitle;
   var finalH1 = overrideH1;
   var finalMeta = overrideMeta;
@@ -260,7 +260,7 @@ const readGapPct = readSlower.read_speed_mbps > 0
   : 0;
 const verdictText = readGapPct > 0
   ? `The ${readFaster.name} reads ${readGapPct}% faster than the ${readSlower.name} (${readFaster.read_speed_mbps.toLocaleString()} vs ${readSlower.read_speed_mbps.toLocaleString()} MB/s) over ${readFaster.interface}. For sustained writes the gap is ${productA.write_speed_mbps.toLocaleString()} vs ${productB.write_speed_mbps.toLocaleString()} MB/s — check the table above against your workload before buying.`
-  : `Both drives read at ${productA.read_speed_mbps.toLocaleString()} MB/s — buy on writes (${productA.write_speed_mbps.toLocaleString()} vs ${productB.write_speed_mbps.toLocaleString()} MB/s), capacity, endurance, and current price instead of headline speed.`;
+  : `Both drives read at ${productA.read_speed_mbps.toLocaleString()} MB/s — buy on writes (${productA.write_speed_mbps.toLocaleString()} vs ${productB.write_speed_mbps.toLocaleString()} MB/s), capacity, endurance, warranty, and retailer pricing instead of headline speed alone.`;
 ---
 
 <BaseLayout

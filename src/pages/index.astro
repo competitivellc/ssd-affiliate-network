@@ -5,6 +5,7 @@ import ProductGrid from "@components/ProductGrid.astro";
 import AffiliateDisclosure from "@components/AffiliateDisclosure.astro";
 import AdSlot from "@components/AdSlot.astro";
 import { getTopRatedProducts, getAllProducts, getCategoriesBySite, getLastUpdatedDate, getHubsBySite, getProductBySlug, getProductPricesFresh } from "@lib/db";
+import { getHubDisplayName, getHubDisplayDescription } from "@lib/hubs";
 import type { Product, Price, Hub } from "@lib/db";
 
 const { DB, tenant } = Astro.locals;
@@ -128,16 +129,16 @@ const topPicks = tenant.id === "portablessds"
   ? [
       { href: "/compare", label: "Compare all portable SSDs side-by-side →" },
       { href: "/hubs/best-portable-ssd-for-console-gaming", label: "Best portable SSD for console gaming →" },
-      { href: "/hubs/cheapest-1tb-portable-ssd", label: "Cheapest 1TB portable SSDs ranked →" },
+      { href: "/hubs/cheapest-1tb-portable-ssd", label: "Best-value 1TB portable SSDs by editorial score →" },
     ]
   : [
       { href: "/compare", label: "Compare all external SSDs side-by-side →" },
       { href: "/hubs/best-ssd-for-ps5", label: "Best external SSD for PS5 gaming →" },
-      { href: "/hubs/cheapest-1tb-external-ssd", label: "Cheapest 1TB external SSDs ranked →" },
+      { href: "/hubs/cheapest-1tb-external-ssd", label: "Best-value 1TB external SSDs by editorial score →" },
     ];
 ---
 
-<BaseLayout title={tenant.id === "portablessds" ? `Top Portable SSDs ${year} - Expert Reviews, Prices & Comparisons` : `Best External SSDs ${year} - Expert Reviews, Prices & Comparisons`}>
+<BaseLayout title={tenant.id === "portablessds" ? `Top Portable SSDs ${year} - Editorial Reviews, Specs & Comparisons` : `Best External SSDs ${year} - Editorial Reviews, Specs & Comparisons`}>
   <HeroSection tenant={tenant} productCount={allProducts.length} lastUpdated={lastUpdated} />
 
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
@@ -191,9 +192,9 @@ const topPicks = tenant.id === "portablessds"
       <section class="mb-12">
         <div class="flex items-center gap-3 mb-5">
           <div class="w-1 h-6 rounded-full" style={accentStyle}></div>
-          <h2 class="text-2xl font-bold text-surface-900">Most Popular</h2>
+          <h2 class="text-2xl font-bold text-surface-900">Highest-Rated</h2>
         </div>
-        <p class="text-sm text-surface-700 mb-4">Trending SSDs with the most interest from shoppers comparing specs and prices.</p>
+        <p class="text-sm text-surface-700 mb-4">Top-rated drives from our editorial assessment of specifications, endurance, warranty, and workflow fit.</p>
         <AffiliateDisclosure className="mb-4" />
         <ProductGrid products={mostPopular} pricesByProduct={mostPopularPricesByProduct} />
       </section>
@@ -203,9 +204,9 @@ const topPicks = tenant.id === "portablessds"
       <section class="mb-12">
         <div class="flex items-center gap-3 mb-5">
           <div class="w-1 h-6 rounded-full" style={accentStyle}></div>
-          <h2 class="text-2xl font-bold text-surface-900">Popular Head-to-Head Comparisons</h2>
+          <h2 class="text-2xl font-bold text-surface-900">Featured Head-to-Head Comparisons</h2>
         </div>
-        <p class="text-sm text-surface-700 mb-4">Side-by-side verdicts on the {tenant.name.toLowerCase()} buyers compare most — specs, speed, and value scores in one place.</p>
+        <p class="text-sm text-surface-700 mb-4">Featured side-by-side verdicts comparing specifications, rated speed, endurance, warranty, and editorial scores.</p>
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {liveH2H.map((pair) => {
             const scoreA = pair.productA.overall_score.toFixed(1);
@@ -291,9 +292,9 @@ const topPicks = tenant.id === "portablessds"
               href={`/hubs/${hub.slug}`}
               class="rounded-xl border border-surface-500 p-5 hover:shadow-md hover:-translate-y-0.5 hover:border-surface-700 transition-all no-underline group flex flex-col"
             >
-              <h3 class="text-base font-semibold text-surface-900 group-hover:text-blue-800 transition-colors">{hub.name}</h3>
-              {hub.description && (
-                <p class="mt-1 text-sm text-surface-700 line-clamp-2 flex-1">{hub.description}</p>
+              <h3 class="text-base font-semibold text-surface-900 group-hover:text-blue-800 transition-colors">{getHubDisplayName(hub)}</h3>
+              {getHubDisplayDescription(hub) && (
+                <p class="mt-1 text-sm text-surface-700 line-clamp-2 flex-1">{getHubDisplayDescription(hub)}</p>
               )}
             </a>
           ))}
@@ -333,9 +334,9 @@ const topPicks = tenant.id === "portablessds"
               href={`/hubs/${hub.slug}`}
               class="rounded-xl border border-surface-500 p-5 hover:shadow-md hover:-translate-y-0.5 hover:border-surface-700 transition-all no-underline group flex flex-col"
             >
-              <h3 class="text-base font-semibold text-surface-900 group-hover:text-blue-800 transition-colors">{hub.name}</h3>
-              {hub.description && (
-                <p class="mt-1 text-sm text-surface-700 line-clamp-2 flex-1">{hub.description}</p>
+              <h3 class="text-base font-semibold text-surface-900 group-hover:text-blue-800 transition-colors">{getHubDisplayName(hub)}</h3>
+              {getHubDisplayDescription(hub) && (
+                <p class="mt-1 text-sm text-surface-700 line-clamp-2 flex-1">{getHubDisplayDescription(hub)}</p>
               )}
             </a>
           ))}

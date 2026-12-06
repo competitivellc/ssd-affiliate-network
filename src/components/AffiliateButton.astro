@@ -1,7 +1,8 @@
 ---
 // AffiliateButton — renders the buy-now link for a product, with three modes:
 //
-//   1. freshPrice present  → "Check Price on <retailer> →" + PriceStamp (live)
+//   1. freshPrice present  → "Check Price on <retailer> →" (retailer hosts
+//                             the current price; no local price claim is made)
 //   2. fallbackPrice only  → "Check Price on <retailer> →" + "Pricing temporarily
 //                             unavailable" note (no price text shown, but the
 //                             affiliate link is rendered with the visitor's
@@ -19,7 +20,6 @@
 // was extracted to ensure consistent behaviour across homepage, product
 // detail, per-retailer, compare, category, best, brand, and hub pages.
 
-import PriceStamp from "./PriceStamp.astro";
 import GeoAffiliateLink from "./GeoAffiliateLink.astro";
 import type { Price } from "@lib/db";
 
@@ -65,9 +65,6 @@ const buttonClass =
       productSlug={productSlug}
       className={buttonClass}
     />
-    {freshPrice && variant === "primary" && (
-      <PriceStamp fetchedAt={freshPrice.fetched_at} className="text-xs text-center" />
-    )}
     {!freshPrice && fallbackPrice && (
       <p class="text-xs text-surface-500 italic text-center mt-2">
         Pricing temporarily unavailable — click to view on {fallbackPrice.retailer}

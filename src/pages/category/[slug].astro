@@ -2,7 +2,6 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import Breadcrumb from "@components/Breadcrumb.astro";
 import GeoAffiliateLink from "@components/GeoAffiliateLink.astro";
-import PriceStamp from "@components/PriceStamp.astro";
 import ProductGrid from "@components/ProductGrid.astro";
 import { getProductsByCategory, getProductPricesFresh, getCategoriesBySite, getHubByCategory } from "@lib/db";
 import { getLowestPrice } from "@lib/pricing";
@@ -37,7 +36,7 @@ const maxCap = Math.max(...capacities);
 const avgScore = products.reduce((sum, p) => sum + p.overall_score, 0) / products.length;
 
 const categoryName = category.name.replace(/\s+SSDs?$/i, "");
-const metaDesc = `Shop the best ${categoryName.toLowerCase()} external SSDs. Compare ${products.length} top-rated drives with specs, prices, and expert reviews. Free shipping on qualifying orders.`;
+const metaDesc = `Compare ${products.length} ${categoryName.toLowerCase()} external SSDs by manufacturer specifications, endurance, warranty, and editorial score. Check retailers for current pricing.`;
 
 const categoryHub = await getHubByCategory(db, tenant.id, slug!);
 const canonicalOverride = categoryHub ? `https://${hostname}/hubs/${categoryHub.slug}` : undefined;
@@ -161,7 +160,6 @@ const faqJsonLd = {
                             useCartExtend
                             className="mt-2 inline-flex text-xs"
                           />
-                          <PriceStamp fetchedAt={bestPrice.fetched_at} className="mt-2" />
                         </>
                       ) : (
                         <p class="text-sm text-surface-700">Pricing temporarily unavailable</p>

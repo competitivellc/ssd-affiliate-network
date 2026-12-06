@@ -115,34 +115,34 @@ const HIGH_INTENT_BING_SLUGS: Record<
     "crucial-x9-pro": {
       title: "Crucial X9 Pro 1TB Portable SSD Specs, Price & Review (2026)",
       h1: "Crucial X9 Pro 1TB Portable SSD — Specs, Speed, Price & Review (2026)",
-      meta: "Crucial X9 Pro 1TB portable SSD review (2026): 1,050 MB/s reads over USB 3.2 Gen 2, IP55 dust/water resistance, 2-meter drop protection, full specifications, and the current Amazon price — compare against other portable SSDs side by side.",
+      meta: "Crucial X9 Pro 1TB portable SSD review (2026): 1,050 MB/s reads over USB 3.2 Gen 2, IP55 dust/water resistance, 2-meter drop protection, full specifications, and where to buy — compare against other portable SSDs side by side.",
     },
     "samsung-t7-portable": {
       title: "Samsung T7 Portable 1TB SSD Specs, Price & Review (2026)",
       h1: "Samsung T7 Portable 1TB SSD — Specs, Speed, Price & Review (2026)",
-      meta: "Samsung T7 Portable 1TB portable SSD review (2026): 1,050 MB/s reads over USB 3.2 Gen 2, AES 256-bit hardware encryption, 580 TBW endurance, 3-year warranty, and the current Amazon price.",
+      meta: "Samsung T7 Portable 1TB portable SSD review (2026): 1,050 MB/s reads over USB 3.2 Gen 2, AES 256-bit hardware encryption, 580 TBW endurance, 3-year warranty, and where to buy.",
     },
     "sabrent-rocket-nano-v2": {
       title: "Sabrent Rocket Nano V2 1TB USB4 SSD Specs, Price & Review (2026)",
       h1: "Sabrent Rocket Nano V2 1TB USB4 SSD — 3,000 MB/s, Specs & Review (2026)",
-      meta: "Sabrent Rocket Nano V2 1TB portable SSD review (2026): 3,000 MB/s reads and 2,800 MB/s writes over USB4, Thunderbolt-compatible, 5-year warranty, and the current Amazon price.",
+      meta: "Sabrent Rocket Nano V2 1TB portable SSD review (2026): 3,000 MB/s reads and 2,800 MB/s writes over USB4, Thunderbolt-compatible, 5-year warranty, and where to buy.",
     },
   },
   externalssds: {
     "samsung-t7-shield-4tb": {
       title: "Samsung T7 Shield 4TB External SSD Specs, Price & Review (2026)",
       h1: "Samsung T7 Shield 4TB External SSD — IP65 Rugged, Specs & Review (2026)",
-      meta: "Samsung T7 Shield 4TB external SSD review (2026): 1,050 MB/s reads, IP65-rated dust/water resistance, 3-meter drop protection, AES 256-bit hardware encryption, full specifications, and the current Amazon price.",
+      meta: "Samsung T7 Shield 4TB external SSD review (2026): 1,050 MB/s reads, IP65-rated dust/water resistance, 3-meter drop protection, AES 256-bit hardware encryption, full specifications, and where to buy.",
     },
     "crucial-x9-pro-2tb": {
       title: "Crucial X9 Pro 2TB External SSD Specs, Price & Review (2026)",
       h1: "Crucial X9 Pro 2TB External SSD — Specs, Speed, Price & Review (2026)",
-      meta: "Crucial X9 Pro 2TB external SSD review (2026): 1,050 MB/s reads over USB 3.2 Gen 2, full specifications, durability ratings, and the current Amazon price — compare against other external SSDs side by side.",
+      meta: "Crucial X9 Pro 2TB external SSD review (2026): 1,050 MB/s reads over USB 3.2 Gen 2, full specifications, durability ratings, and where to buy — compare against other external SSDs side by side.",
     },
     "wd-my-passport-ssd": {
       title: "WD My Passport SSD 1TB External SSD Specs, Price & Review (2026)",
       h1: "WD My Passport SSD 1TB External SSD — Specs, Speed, Price & Review (2026)",
-      meta: "WD My Passport SSD 1TB external SSD review (2026): slim, pocket-sized drive with 1,050 MB/s reads over USB 3.2 Gen 2, 256-bit AES hardware encryption, 3-year warranty, full specifications, and the current Amazon price.",
+      meta: "WD My Passport SSD 1TB external SSD review (2026): slim, pocket-sized drive with 1,050 MB/s reads over USB 3.2 Gen 2, 256-bit AES hardware encryption, 3-year warranty, full specifications, and where to buy.",
     },
   },
 };
@@ -218,25 +218,8 @@ const productJsonLd: Record<string, unknown> = {
       worstRating: 1,
     },
   },
-  // Phase 1 compliance fix (2026-08-03): Offer schema removed. Without PAAPI
-  // access we cannot guarantee price freshness, so we do not emit structured
-  // price data. The Product + Review (editorial) schema remains. When PAAPI
-  // access is earned, re-add Offer with live API-sourced price_cents.
-  ...(primaryLink
-    ? {
-        offers: {
-          "@type": "Offer",
-          availability: "https://schema.org/InStock",
-          url: productUrl,
-        },
-      }
-    : {
-        offers: {
-          "@type": "Offer",
-          availability: "https://schema.org/OutOfStock",
-          url: productUrl,
-        },
-      }),
+  // Without a current authorized feed, no price or availability Offer is emitted.
+  // Affiliate Special Links remain independent of structured-data display.
 };
 
 const breadcrumbJsonLd = {
@@ -584,7 +567,7 @@ const calloutText: Record<string, string> = {
               {isUSB4 || isGen2x2
                 ? `One important note: reaching the full ${product.read_speed_mbps.toLocaleString()} MB/s requires a ${isUSB4 ? "Thunderbolt 4 or USB4" : "USB 3.2 Gen 2x2 (20 Gbps)"} host port. On a standard USB 3.2 Gen 2 port, the drive still works perfectly but negotiates down to 10 Gbps. Most laptops from 2022 onward include a compatible port on premium models, but verify your hardware before expecting peak performance.`
                 : product.interface === "USB 3.2 Gen 2"
-                  ? `The USB 3.2 Gen 2 interface means the ${product.name} hits full speed on virtually any modern USB-C or USB-A port — no special hardware required. Plug it into a laptop, desktop, game console, or tablet and you get the same ${product.read_speed_mbps.toLocaleString()} MB/s performance without compatibility concerns.`
+                  ? `The ${product.name} uses USB 3.2 Gen 2, whose rated throughput requires a compatible host port and cable. Other USB ports may negotiate a lower rate, and console or tablet support also depends on formatting and the host's external-storage rules.`
                   : `The ${product.interface} interface provides reliable connectivity across a wide range of devices. No driver installation is needed on Windows, macOS, or Linux — the drive is recognized and ready to use immediately.`
               }
             </p>
@@ -790,7 +773,7 @@ const calloutText: Record<string, string> = {
               <h2 class="text-xl font-semibold text-surface-900">Also available in {product.model_family}</h2>
             </div>
             <p class="text-sm text-surface-700 mb-4">
-              The {product.model_family} comes in multiple capacities. Smaller sizes save money if you do not need the headroom; larger sizes drop the cost-per-TB for media libraries and Time Machine backups.
+              The {product.model_family} comes in multiple capacities. Choose a size using the formatted space required for your files, future growth, and backup headroom rather than the marketed label alone.
             </p>
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {capacityVariants.map((v) => (
