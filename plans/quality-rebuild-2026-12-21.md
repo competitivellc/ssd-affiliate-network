@@ -6,6 +6,14 @@
 - Repo state at drafting: `main` @ `e2cf09c` (B&H application recorded), clean tree, no open deploys.
 - This document is self-contained so a future session can execute from it after compaction.
 
+## 0. Owner decisions locked (2026-12-21)
+
+1. **Plan:** accepted in principle; decisions below locked. Execution begins only after the owner's explicit start signal.
+2. **Authorship:** **"Mario Savina" may be published as author/editor.** The About-page claim ("a team of data engineers and consumer-tech editorial staff based in the United States") is **FALSE** and must be corrected before any AdSense re-review. Do not reintroduce it.
+3. **Hardware:** owner owns no drives → **Track B (synthesis-only) is the plan**. Buying 1–2 drives for first-hand testing remains a deferred option the owner can trigger later; nothing is purchased under this plan.
+4. **Two-site differentiation (AI judgment applied):** keep both domains; externalssds.com = desktop / PS5 / creative-pro lens; portablessds.com = travel / laptop / phone / everyday-carry lens. Differentiated positioning copy, hub framing, editorial voice, AND Money-page priorities. **No URL changes, no redirects, no merge.**
+5. **Pruning:** owner approves in principle; the AI must present the concrete noindex list for explicit approval before any robots change is deployed. Pages currently earning Bing clicks are never candidates.
+
 ---
 
 ## 1. Evidence base (all pulled live 2026-12-20/21)
@@ -125,7 +133,7 @@ Cadence & process:
   2. "USB-C / USB 3.2 / Thunderbolt real-world speed ceilings" explainer with cited benchmarks.
   3. "SSD endurance (TBW) and warranty comparison" table across the catalog.
   These are genuinely useful, citable by AI assistants, and hard to replicate — and they double as internal-link hubs.
-- **Track A (only if owner opts in): first-hand testing.** If the owner owns (or buys 1–2) popular drives, run real transfer benchmarks (e.g., CrystalDiskMark + a large-file copy test), publish methodology + raw results. This is the single strongest quality signal available and the strongest differentiator vs. every scraper site. Owner decides cost/appetite.
+- **Track A (DEFERRED — not approved): first-hand testing.** Owner owns no drives (2026-12-21), so no first-hand testing in this plan. If the owner later chooses to buy 1–2 popular drives, run real transfer benchmarks (e.g., CrystalDiskMark + a large-file copy test), publish methodology + raw results — the single strongest quality signal available. Requires a new explicit owner decision and budget; do not start it unilaterally.
 - **Optional bounded experiment (owner approval):** an interactive "Which SSD fits my device?" picker (static JS, no backend) to earn citations/links. Strictly timeboxed; abandon if no referral signal in 60 days.
 
 **Exit criteria:** ≥2 data assets live, linked from Money pages and hubs; AI-assistant referers monitored (RUM/GA4) for citations.
