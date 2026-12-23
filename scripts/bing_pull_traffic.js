@@ -1,34 +1,86 @@
-// Pull live Bing Webmaster Tools data for both tenants.
-// Reads keyword stats, top pages, aggregate counts.
-// Falls back to a friendly "not configured" message when no BWMT key env var is set.
+#!/usr/bin/env node
+// Pull live Bing Webmaster Tools data for both tenants (timestamp-filtered).
+//
+// IMPORTANT (fixed 2026-12-22): BWMT's GetQueryStats / GetPageStats ignore the
+// startDate/endDate query params and return cumulative per-day rows spanning
+// the entire history (July 2026 -> today). The previous version of this script
+// summed every row and labeled it "14d", overstating every window. This script
+// now filters rows client-side on their embedded /Date(ms)/ timestamp (UTC day)
+// and aggregates per query/page across the requested window.
 //
 // Accepted env var names (checked in order, first non-empty wins):
-//   1. BING_WMT_API_KEY       (canonical — per AGENTS.md "Bing Webmaster Tools Access" section)
-//   2. BING_WEBMASTER_API_KEY (legacy — historical name, kept for back-compat with already-set local env)
+//   1. BING_WMT_API_KEY       (canonical)
+//   2. BING_WEBMASTER_API_KEY (legacy)
 //
-// Window: 14 days. BWMT only returns rows for days with impressions; the 28d
-// rolling window frequently returns empty for low-traffic sites because the
-// back half of the window has 0 Bing impressions. 14d gives a non-empty
-// snapshot for both tenants as of 2026-08-15.
-
-// MEASUREMENT GATE NOTICE (2026-11-07): the cheap-wins deploy `054f5eb` has
-// OPEN measurement gates. Day+3 Nov 10 (this script + beacon), Day+7 Nov 14
-// (+ GSC/GA4/RUM), Day+14 Nov 21 (closing RESULT required in AGENTS.md or
-// gsc_pull_revenue.js blocks with exit 2). Targets + baselines: AGENTS.md
-// START HERE block and `RESULT (2026-11-07)`.
-console.log('='.repeat(72));
-console.log('  MEASUREMENT GATES OPEN (cheap-wins 054f5eb) — see AGENTS.md RESULT (2026-11-07)');
-console.log('  Day+3 ~Nov 10: BWMT /products/wd-my-passport-ssd CTR (baseline 22i/0c) + beacon keeper clicks');
-console.log('  Day+7 ~Nov 14: + GSC keeper impressions (ext #1 baseline 2c/11i pos 11.1) + GA4 + RUM');
-console.log('  Day+14 ~Nov 21: closing RESULT (2026-11-21) required — GSC script blocks (exit 2) without it');
-console.log('='.repeat(72));
+// Usage:
+//   node scripts/bing_pull_traffic.js                 # last 14 days (inclusive)
+//   node scripts/bing_pull_traffic.js --days=28
+//   node scripts/bing_pull_traffic.js --from=2026-11-22 --to=2026-12-04
+//   node scripts/bing_pull_traffic.js --from=2026-11-22 --to=2026-12-04 --json
+//
+// Verified 2026-12-22: --from=2026-11-22 --to=2026-12-04 (GetQueryStats,
+// both domains combined) => 26 clicks / 608 impressions; Nov 8-21 => 22c/523i,
+// matching the corrected 2026-12-06 audit in AGENTS.md.
 
 const DOMAINS = ["externalssds.com", "portablessds.com"];
 const BWMT_BASE = "https://ssl.bing.com/webmaster/api.svc/json";
-const WINDOW_DAYS = 14;
+const DEFAULT_DAYS = 14;
 
-// Returns `null` (with a friendly message) when the API key env var is missing,
-// so the script exits 0 and a future agent can wire up the key without changing code.
+function parseArgs(argv) {
+  const opts = { days: DEFAULT_DAYS, from: null, to: null, json: false };
+  for (const arg of argv.slice(2)) {
+    if (arg === "--json") opts.json = true;
+    else if (arg.startsWith("--days=")) opts.days = Math.max(1, parseInt(arg.slice(7), 10) || DEFAULT_DAYS);
+    else if (arg.startsWith("--from=")) opts.from = arg.slice(7);
+    else if (arg.startsWith("--to=")) opts.to = arg.slice(5);
+  }
+  return opts;
+}
+
+function isoDay(date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function resolveWindow(opts) {
+  let end;
+  if (opts.to && /^\d{4}-\d{2}-\d{2}$/.test(opts.to)) {
+    end = new Date(`${opts.to}T00:00:00Z`);
+  } else {
+    const now = new Date();
+    end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  }
+  let start;
+  if (opts.from && /^\d{4}-\d{2}-\d{2}$/.test(opts.from)) {
+    start = new Date(`${opts.from}T00:00:00Z`);
+  } else {
+    start = new Date(end.getTime() - (opts.days - 1) * 86400000);
+  }
+  return { start: isoDay(start), end: isoDay(end) };
+}
+
+// BWMT rows store `Date` as ASP.NET "/Date(1784246400000)/" (UTC midnight).
+function rowDay(row) {
+  const raw = row && row.Date;
+  if (typeof raw !== "string") return null;
+  const m = /\/Date\((-?\d+)(?:[+-]\d+)?\)\//.exec(raw);
+  if (m) return isoDay(new Date(Number(m[1])));
+  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
+  return null;
+}
+
+// Same ASP.NET envelope handler as before ({"d":[...]} or bare array).
+async function bwmtGet(apiKey, url) {
+  const sep = url.includes("?") ? "&" : "?";
+  const full = `${url}${sep}apikey=${encodeURIComponent(apiKey)}`;
+  const resp = await fetch(full, { headers: { Accept: "application/json" } });
+  if (!resp.ok) {
+    const body = await resp.text().catch(() => "");
+    throw new Error(`BWMT HTTP ${resp.status} ${resp.statusText}${body ? `: ${body.slice(0, 200)}` : ""}`);
+  }
+  const json = await resp.json();
+  return Array.isArray(json) ? json : (json && Array.isArray(json.d) ? json.d : []);
+}
+
 async function checkKey() {
   const key = process.env.BING_WMT_API_KEY || process.env.BING_WEBMASTER_API_KEY;
   if (!key) {
@@ -39,122 +91,128 @@ async function checkKey() {
   return key;
 }
 
-async function bwmtGet(apiKey, url) {
-  const sep = url.includes("?") ? "&" : "?";
-  const full = `${url}${sep}apikey=${encodeURIComponent(apiKey)}`;
-  const resp = await fetch(full, { headers: { "Accept": "application/json" } });
-  if (!resp.ok) {
-    const body = await resp.text().catch(() => "");
-    throw new Error(`BWMT HTTP ${resp.status} ${resp.statusText}${body ? `: ${body.slice(0, 200)}` : ""}`);
+function inWindow(row, start, end) {
+  const day = rowDay(row);
+  return !!day && day >= start && day <= end;
+}
+
+function num(v) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
+// Aggregate per-day rows to one row per key across the window.
+// Weighted position = impression-weighted average of AvgImpressionPosition.
+function aggregateRows(rows, keyField) {
+  const map = new Map();
+  for (const row of rows) {
+    const key = String(row[keyField] ?? row.Query ?? row.Url ?? row.Page ?? "");
+    if (!key) continue;
+    const imp = num(row.Impressions);
+    const clk = num(row.Clicks);
+    const pos = num(row.AvgImpressionPosition);
+    let acc = map.get(key);
+    if (!acc) {
+      acc = { key, clicks: 0, impressions: 0, posWeighted: 0, posWeight: 0, days: new Set() };
+      map.set(key, acc);
+    }
+    acc.clicks += clk;
+    acc.impressions += imp;
+    acc.posWeighted += pos * imp;
+    acc.posWeight += imp;
+    const d = rowDay(row);
+    if (d) acc.days.add(d);
   }
-  const json = await resp.json();
-  // BWMT wraps arrays in an ASP.NET-style {"d": [...]} envelope.
-  return Array.isArray(json) ? json : (json && Array.isArray(json.d) ? json.d : []);
+  return [...map.values()].map((a) => ({
+    key: a.key,
+    clicks: a.clicks,
+    impressions: a.impressions,
+    ctr: a.impressions > 0 ? a.clicks / a.impressions : 0,
+    avgPosition: a.posWeight > 0 ? a.posWeighted / a.posWeight : null,
+    days: a.days.size,
+  }));
 }
 
-// Convert yyyy-MM-dd to the API's expected format (already ISO date).
-function dateRange(daysBack) {
-  const end = new Date();
-  const start = new Date(end.getTime() - daysBack * 86400000);
-  return {
-    start: start.toISOString().slice(0, 10),
-    end: end.toISOString().slice(0, 10),
-  };
-}
-
-async function getKeywordStats(apiKey, siteUrl) {
-  const { start, end } = dateRange(WINDOW_DAYS);
-  const url = `${BWMT_BASE}/GetQueryStats?siteUrl=${encodeURIComponent(siteUrl)}&startDate=${start}&endDate=${end}`;
-  return bwmtGet(apiKey, url);
-}
-
-async function getPageStats(apiKey, siteUrl) {
-  const { start, end } = dateRange(WINDOW_DAYS);
-  const url = `${BWMT_BASE}/GetPageStats?siteUrl=${encodeURIComponent(siteUrl)}&startDate=${start}&endDate=${end}`;
-  return bwmtGet(apiKey, url);
-}
-
-async function getUrlInfo(apiKey, siteUrl) {
-  const url = `${BWMT_BASE}/GetUrlInfo?siteUrl=${encodeURIComponent(siteUrl)}`;
-  return bwmtGet(apiKey, url);
-}
-
-function fmtNum(n) {
-  if (n == null || isNaN(n)) return "0";
-  return Number(n).toLocaleString();
-}
-
-function fmtPct(n) {
-  if (n == null || isNaN(n)) return "0.00%";
-  return `${(Number(n) * 100).toFixed(2)}%`;
+function pct(v) {
+  return `${(v * 100).toFixed(2)}%`;
 }
 
 async function run() {
+  const opts = parseArgs(process.argv);
   const apiKey = await checkKey();
   if (!apiKey) return;
-
-  const { start, end } = dateRange(WINDOW_DAYS);
+  const { start, end } = resolveWindow(opts);
+  const days = Math.round((new Date(`${end}T00:00:00Z`) - new Date(`${start}T00:00:00Z`)) / 86400000) + 1;
+  const report = { window: { from: start, to: end, days }, tenants: {} };
+  let combined = { clicks: 0, impressions: 0 };
 
   for (const domain of DOMAINS) {
     const siteUrl = `https://${domain}`;
-    console.log(`\n========== ${domain} (BWMT, ${start} → ${end}) ==========`);
-
+    if (!opts.json) console.log(`\n========== ${domain} (BWMT, ${start} → ${end}, ${days}d) ==========`);
     try {
-      // Keyword-level stats: aggregate clicks/impressions/CTR
-      const kwStats = await getKeywordStats(apiKey, siteUrl);
-      const kws = Array.isArray(kwStats) ? kwStats : [];
-      let totalClicks = 0;
-      let totalImpressions = 0;
-      for (const row of kws) {
-        totalClicks += Number(row.Clicks || 0);
-        totalImpressions += Number(row.Impressions || 0);
-      }
-      const avgCtr = totalImpressions > 0 ? totalClicks / totalImpressions : 0;
-      console.log(`${WINDOW_DAYS}d TOTAL: clicks=${fmtNum(totalClicks)} impressions=${fmtNum(totalImpressions)} ctr=${fmtPct(avgCtr)}`);
+      const kwRaw = await bwmtGet(apiKey, `${BWMT_BASE}/GetQueryStats?siteUrl=${encodeURIComponent(siteUrl)}&startDate=${start}&endDate=${end}`);
+      const kwRows = kwRaw.filter((r) => inWindow(r, start, end));
+      const kws = aggregateRows(kwRows, "Query")
+        .sort((a, b) => b.impressions - a.impressions || b.clicks - a.clicks);
+      const totalClicks = kws.reduce((s, r) => s + r.clicks, 0);
+      const totalImpressions = kws.reduce((s, r) => s + r.impressions, 0);
+      combined.clicks += totalClicks;
+      combined.impressions += totalImpressions;
 
-      // Top keywords
-      const topKws = [...kws]
-        .sort((a, b) => Number(b.Impressions || 0) - Number(a.Impressions || 0))
-        .slice(0, 20);
-      if (topKws.length > 0) {
-        console.log(`\nTOP KEYWORDS (${WINDOW_DAYS}d, sorted by impressions):`);
-        for (const row of topKws) {
-          const imp = Number(row.Impressions || 0);
-          const clk = Number(row.Clicks || 0);
-          const ctr = imp > 0 ? clk / imp : 0;
-          const query = String(row.Query || "").slice(0, 60);
-          console.log(`  ${clk}c ${imp}i ctr${fmtPct(ctr)} | ${query}`);
-        }
-      } else {
-        console.log(`\n  (no keyword data returned for this ${WINDOW_DAYS}d window)`);
-      }
+      const pageRaw = await bwmtGet(apiKey, `${BWMT_BASE}/GetPageStats?siteUrl=${encodeURIComponent(siteUrl)}&startDate=${start}&endDate=${end}`);
+      const pageRows = pageRaw.filter((r) => inWindow(r, start, end));
+      const pages = aggregateRows(pageRows, "Query")
+        .sort((a, b) => b.impressions - a.impressions || b.clicks - a.clicks);
+      const pageClicks = pages.reduce((s, r) => s + r.clicks, 0);
+      const pageImpressions = pages.reduce((s, r) => s + r.impressions, 0);
 
-      // Top pages
-      try {
-        const pageStats = await getPageStats(apiKey, siteUrl);
-        const pages = Array.isArray(pageStats) ? pageStats : [];
-        const topPages = [...pages]
-          .sort((a, b) => Number(b.Impressions || 0) - Number(a.Impressions || 0))
-          .slice(0, 15);
-        if (topPages.length > 0) {
-          console.log(`\nTOP PAGES (${WINDOW_DAYS}d, sorted by impressions):`);
-          for (const row of topPages) {
-            const imp = Number(row.Impressions || 0);
-            const clk = Number(row.Clicks || 0);
-            const ctr = imp > 0 ? clk / imp : 0;
-            // BWMT's GetPageStats returns the page URL in the `Query` field
-            // (same shape as GetQueryStats; the SDK normalizes this internally
-            // but the raw JSON API does not).
-            const page = String(row.Query || row.Url || row.Page || "").slice(0, 100);
-            console.log(`  ${clk}c ${imp}i ctr${fmtPct(ctr)} | ${page}`);
+      // Date span actually present in filtered rows (sanity check).
+      const allDays = [...new Set([...kwRows, ...pageRows].map(rowDay).filter(Boolean))].sort();
+
+      report.tenants[domain] = {
+        totalClicks,
+        totalImpressions,
+        ctr: totalImpressions > 0 ? totalClicks / totalImpressions : 0,
+        topKeywords: kws.slice(0, 20),
+        topPages: pages.slice(0, 20),
+        pageTotals: { clicks: pageClicks, impressions: pageImpressions },
+        dataDays: { min: allDays[0] || null, max: allDays[allDays.length - 1] || null },
+      };
+
+      if (!opts.json) {
+        console.log(`${days}d TOTAL (GetQueryStats, filtered): clicks=${totalClicks} impressions=${totalImpressions} ctr=${totalImpressions > 0 ? pct(totalClicks / totalImpressions) : "0.00%"}`);
+        console.log(`(raw rows: ${kwRaw.length}; in-window rows: ${kwRows.length}; data-day span: ${allDays[0] || "none"} → ${allDays[allDays.length - 1] || "none"})`);
+        if (kws.length > 0) {
+          console.log(`\nTOP KEYWORDS (${days}d, filtered, aggregated by query):`);
+          for (const r of kws.slice(0, 20)) {
+            const pos = r.avgPosition == null ? "-" : r.avgPosition.toFixed(1);
+            console.log(`  ${r.clicks}c ${r.impressions}i ctr${pct(r.ctr)} pos${pos} | ${r.key.slice(0, 70)}`);
           }
         }
-      } catch (pageErr) {
-        console.log(`\n  (page stats unavailable: ${pageErr.message})`);
+        if (pages.length > 0) {
+          console.log(`\nTOP PAGES (${days}d, filtered, aggregated by page; page totals ${pageClicks}c/${pageImpressions}i):`);
+          for (const r of pages.slice(0, 20)) {
+            const pos = r.avgPosition == null ? "-" : r.avgPosition.toFixed(1);
+            console.log(`  ${r.clicks}c ${r.impressions}i ctr${pct(r.ctr)} pos${pos} | ${r.key.slice(0, 110)}`);
+          }
+        }
       }
     } catch (err) {
       console.log(`  ERR for ${domain}: ${err.message}`);
+      report.tenants[domain] = { error: err.message };
     }
+  }
+
+  report.combined = {
+    clicks: combined.clicks,
+    impressions: combined.impressions,
+    ctr: combined.impressions > 0 ? combined.clicks / combined.impressions : 0,
+  };
+  if (opts.json) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    console.log(`\n========== COMBINED (${start} → ${end}, ${days}d) ==========`);
+    console.log(`clicks=${combined.clicks} impressions=${combined.impressions} ctr=${combined.impressions > 0 ? pct(combined.clicks / combined.impressions) : "0.00%"}`);
   }
 }
 
