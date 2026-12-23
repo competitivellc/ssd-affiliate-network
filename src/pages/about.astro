@@ -2,6 +2,10 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 
 const { tenant } = Astro.locals;
+const isPortable = tenant.id === "portablessds";
+const focusLine = isPortable
+  ? "Portable SSDs focuses on portable drives for laptops, travel, and everyday carry."
+  : "External SSDs focuses on external drives for desktop use, PS5 storage expansion, and creative workloads.";
 ---
 
 <BaseLayout title="About Us">
@@ -9,12 +13,12 @@ const { tenant } = Astro.locals;
     <h1 class="text-3xl sm:text-4xl font-bold text-surface-900 mb-6">About {tenant.name}</h1>
 
     <div class="prose prose-surface max-w-none text-surface-700 space-y-4">
-      <p>{tenant.name} is an <a href="/compare" class="text-blue-800 hover:text-blue-900">SSD comparison platform</a> dedicated to helping consumers evaluate external SSDs. We organize manufacturer specifications, editorial analysis, and retailer links so visitors can compare drives and then confirm current purchase terms with the retailer.</p>
+      <p>{tenant.name} is an <a href="/compare" class="text-blue-800 hover:text-blue-900">SSD comparison platform</a> dedicated to helping consumers evaluate {isPortable ? "portable" : "external"} SSDs. {focusLine} We organize manufacturer specifications, editorial analysis, and retailer links so visitors can compare drives and then confirm current purchase terms with the retailer.</p>
 
       <p>Our editorial assessments use manufacturer specifications and corroborated third-party information. We do not claim independent laboratory testing, and product placement is not sold. Browse our <a href="/hubs" class="text-blue-800 hover:text-blue-900">SSD buying guides and rankings</a> for our latest picks.</p>
 
       <h2 class="text-xl font-bold text-surface-900 mt-8 mb-3">Our Mission</h2>
-      <p>Make it easy to <a href="/compare" class="text-blue-800 hover:text-blue-900">compare external SSDs</a> across performance, capacity, endurance, warranty, and features so you can make an informed purchase decision with confidence.</p>
+      <p>Make it easy to <a href="/compare" class="text-blue-800 hover:text-blue-900">compare {isPortable ? "portable" : "external"} SSDs</a> across performance, capacity, endurance, warranty, and features so you can make an informed purchase decision with confidence.</p>
 
       <h2 class="text-xl font-bold text-surface-900 mt-8 mb-3">Why Trust Us</h2>
       <ul class="list-disc pl-6 space-y-2">
@@ -24,8 +28,8 @@ const { tenant } = Astro.locals;
         <li><strong>Affiliate disclosure</strong> — We may earn a commission if you purchase through our links, at no extra cost to you.</li>
       </ul>
 
-      <h2 class="text-xl font-bold text-surface-900 mt-8 mb-3">Our Team</h2>
-      <p>{tenant.name} is operated by Competitive LLC, a team of data engineers and consumer-tech editorial staff based in the United States. Check out our <a href="/hubs" class="text-blue-800 hover:text-blue-900">latest SSD rankings</a> or start with our <a href="/compare" class="text-blue-800 hover:text-blue-900">spec comparison tool</a>.</p>
+      <h2 class="text-xl font-bold text-surface-900 mt-8 mb-3">Who Runs This Site</h2>
+      <p>{tenant.name} is operated by Competitive LLC. Editorial content is edited by Mario Savina. Product assessments are based on manufacturer specifications and corroborated third-party information, as described in our <a href="/editorial-methodology" class="text-blue-800 hover:text-blue-900">editorial methodology</a>. We do not claim independent laboratory testing, and product placement is not sold. Check out our <a href="/hubs" class="text-blue-800 hover:text-blue-900">latest SSD rankings</a> or start with our <a href="/compare" class="text-blue-800 hover:text-blue-900">spec comparison tool</a>.</p>
     </div>
   </div>
 </BaseLayout>

@@ -5,6 +5,7 @@ import {
   getCategoriesBySite,
 } from "@lib/db";
 import { isH2hIndexed } from "@lib/h2hQuarantine";
+import { isNoindexedPath } from "@lib/noindex";
 
 // Cache TTL shortened from 24h to 5m so per-route lastmod changes
 // (e.g. after a deploy) propagate to Googlebot within minutes, not a day.
@@ -96,7 +97,9 @@ async function buildSitemapXml(
   // Products — emit each live product page with its own updated_at.
   // Skip slugs that are 301-redirected elsewhere (cannibalization fix).
   const liveProducts = products.filter(
-    (p) => !REDIRECTED_SLUGS.has(p.slug),
+    (p) =>
+      !REDIRECTED_SLUGS.has(p.slug) &&
+      !isNoindexedPath(tenant.id, `/products/${p.slug}`),
   );
   for (const p of liveProducts) {
     const date = fmtDate(p.updated_at) || TODAY;
@@ -127,28 +130,33 @@ async function buildSitemapXml(
   // siblings of hubs (per commit 8f14782). Emit them so Google can see
   // the canonical link and consolidate.
   for (const cat of categories) {
-    pushEntry(
-      entries,
-      seen,
-      `${baseUrl}/category/${cat.slug}`,
-      TODAY,
-      "weekly",
-      "0.6",
-    );
-    pushEntry(
-      entries,
-      seen,
-      `${baseUrl}/best/${cat.slug}`,
-      TODAY,
-      "weekly",
-      "0.6",
-    );
+    if (!isNoindexedPath(tenant.id, `/category/${cat.slug}`)) {
+      pushEntry(
+        entries,
+        seen,
+        `${baseUrl}/category/${cat.slug}`,
+        TODAY,
+        "weekly",
+        "0.6",
+      );
+    }
+    if (!isNoindexedPath(tenant.id, `/best/${cat.slug}`)) {
+      pushEntry(
+        entries,
+        seen,
+        `${baseUrl}/best/${cat.slug}`,
+        TODAY,
+        "weekly",
+        "0.6",
+      );
+    }
   }
 
   // Brand index pages — derive unique brand slugs from the product set
   // (same approach as the previous implementation).
   const brandSlugs = [...new Set(products.map((p) => p.brand_slug).filter(Boolean))];
   for (const brandSlug of brandSlugs) {
+    if (isNoindexedPath(tenant.id, `/brands/${brandSlug}`)) continue;
     pushEntry(
       entries,
       seen,
