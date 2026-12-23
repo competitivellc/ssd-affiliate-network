@@ -150,7 +150,7 @@ Tasks:
 
 ### Phase 5 — Monetization wiring (continuous, event-driven)
 
-- **B&H on approval** (owner provides affiliate ID + program link format): add B&H as a retailer in the existing affiliate/retailer system, mirroring the Amazon path; confirm FTC disclosure covers it; verify no Amazon-policy conflict; owner approves before code.
+- **B&H on approval** (owner provides affiliate ID + program link format): add B&H as a retailer in the existing affiliate/retailer system, mirroring the Amazon path; confirm FTC disclosure covers it; verify no Amazon-policy conflict; owner approves before code. **Update 2026-12-22: B&H declined the application (low page ranking / incomplete site class of reasons); defer any re-application until after the rebuild changes are live and the site has materially changed.**
 - **Newegg:** owner applies (recommended; 2 clicks/mo already leaking).
 - **Amazon:** ask Associates support whether `linkCode=ll1` (cart-extend) links explain the 107/150 "None"-category click bucket. **No link-mechanics changes** until an authoritative answer.
 - **PAAPI/Creators API:** revisit only if direct sales approach the 10-sale bar. Not now.
