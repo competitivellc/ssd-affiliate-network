@@ -174,7 +174,9 @@ async function buildSitemapXml(
   // stays crawlable via internal links with noindex+follow on the page, so
   // equity consolidates instead of 404ing. Skip pairs where either side is a
   // redirected slug.
-  const pairSlugs = liveProducts.map((p) => p.slug);
+  const pairSlugs = products
+    .filter((p) => !REDIRECTED_SLUGS.has(p.slug))
+    .map((p) => p.slug);
   for (let i = 0; i < pairSlugs.length; i++) {
     for (let j = i + 1; j < pairSlugs.length; j++) {
       const a = pairSlugs[i];
