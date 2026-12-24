@@ -3,7 +3,7 @@
 - Date: 2026-12-22
 - Source plan: `plans/quality-rebuild-2026-12-21.md`
 - Data basis: `exports/audits/2026-12-21-page-inventory.csv` (regenerated 2026-12-22, live pulls: GSC + Bing 2026-11-26 → 2026-12-23 [28d], D1 beacon last 30d).
-- **Status: PROPOSALS ONLY — no site code, robots, or content changed. Every item below requires owner sign-off before execution.**
+- **Status 2026-12-23: OWNER APPROVED all Phase 1 items; EXECUTED + DEPLOYED in commits `baab2c4` + `e8483e8` (see `AGENTS.md` `RESULT (2026-12-23)`).** Approved noindex list = 169 candidates minus 3 exempt high-score reserves (`ext /products/crucial-x10-pro-2tb`, `ext /products/sandisk-extreme-pro-portable-1tb`, `port /products/samsung-t9-portable`) = 166 noindex paths live. Live sitemaps: ext 51 / port 49 URLs; IndexNow 51/51 + 49/49 HTTP 200. Money-20 and differentiation copy approved for Phase 2 / live in tenant config + About.
 
 ---
 

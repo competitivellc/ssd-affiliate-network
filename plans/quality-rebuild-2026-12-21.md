@@ -1,6 +1,6 @@
 # Quality Rebuild & Revenue Recovery — Implementation Plan
 
-**Status: PROPOSED — awaiting owner approval. Nothing in this plan has been executed. No code, content, or config change may start until the owner approves (and per-decision approvals where noted).**
+**Status: APPROVED (owner approved Phase 1 deliverables 2026-12-22) and IN EXECUTION - Phase 0 complete 2026-12-22; Phase 1 executed + live 2026-12-23 (`baab2c4`, `e8483e8`; see AGENTS.md `RESULT (2026-12-23)`); Phase 2 Money-20 rebuild is next.**
 
 - Date: 2026-12-21
 - Repo state at drafting: `main` @ `e2cf09c` (B&H application recorded), clean tree, no open deploys.

@@ -12,12 +12,35 @@
 - **Newegg affiliate application — status unknown** (owner was asked 2026-12-21; not confirmed submitted as of 2026-12-22).
 - **AdSense — REJECTED on BOTH domains** (owner-confirmed 2026-12-21): portablessds.com "Needs attention / Low value content" Dec 10, 2026; externalssds.com "Needs attention / Low value content" + "Authorized" (ownership only) Dec 19, 2026. Do NOT request another review before the remediation gate in `plans/quality-rebuild-2026-12-21.md` (Phase 4). Ads remain OFF; slot IDs stay empty.
 
-## 📐 QUALITY-REBUILD PLAN — decisions locked 2026-12-21; Phase 0 executed 2026-12-22; Phase 1 proposals awaiting owner approval
+## 📐 QUALITY-REBUILD PLAN — decisions locked 2026-12-21; Phase 0 executed 2026-12-22; Phase 1 EXECUTED + LIVE 2026-12-23; Phase 2 next
 
 **`plans/quality-rebuild-2026-12-21.md`** — full quality rebuild + revenue recovery plan: evidence base, Phases 0–6, Money-20 rebuild, original-information assets, AdSense remediation gate, measurement gates Day 30/60/90. **Owner decisions locked 2026-12-21 (see §0 of the plan):** byline = Mario Savina; About "team of data engineers" claim is false and must be fixed before AdSense re-review; synthesis-only (owner owns no drives; buying is a deferred option); two-site differentiation = ext desktop/creative, port travel/mobile (no URL changes); pruning approved in principle with AI-provided noindex list requiring explicit owner approval.
-**Status 2026-12-22:** Phase 0 instrumentation complete (see `RESULT (2026-12-22)` below). Phase 1 deliverables drafted for owner sign-off in `plans/phase1-deliverables-2026-12-22.md` (About correction diff, Money-20 shortlist, 169 noindex candidates CSV, differentiation copy). **No about/robots/content change has shipped — all Phase 1 items require owner approval first.**
+**Status 2026-12-23:** Owner approved all Phase 1 deliverables. **Phase 1 EXECUTED + DEPLOYED** (`baab2c4` + sitemap hotfix `e8483e8`) - see `RESULT (2026-12-23)` below. About authorship fixed; 166 approved URLs noindexed (169 candidates minus 3 owner-approved reserve exemptions) + removed from sitemap; differentiation copy applied; sitemaps now 51 ext / 49 port; IndexNow 51/51 + 49/49 HTTP 200. Next: Phase 2 Money-20 rebuild (2-3 pages/week; one deploy/week; next content deploy should wait until the next weekly window).
 
-### RESULT (2026-12-22): Quality-rebuild Phase 0 COMPLETE — instrumentation fixed, page inventory generated, stale gates closed, Phase 1 proposals drafted (repos docs/scripts only; zero site changes)
+### RESULT (2026-12-23): Quality-rebuild Phase 1 EXECUTED - About authorship fixed, approved noindex list live, differentiation copy applied
+
+**Commits:** `baab2c4` (Phase 1 code/content) + `e8483e8` (sitemap hotfix: keep approved H2H keeper pairs when a side product slug is noindexed). Both pushed and live. No URL deletions/redirects; zero affiliate `href/rel/target/tag/linkCode/data-affiliate` or disclosure changes; no D1 writes; AdSense slot IDs remain empty.
+
+**1. About-page authorship correction (`src/pages/about.astro`)** - removed the false `"Our Team"` heading + `"team of data engineers and consumer-tech editorial staff based in the United States"` sentence. Replaced with `"Who Runs This Site"`: operated by Competitive LLC; editorial content edited by Mario Savina; product assessments based on manufacturer specifications + corroborated third-party information; no claimed independent lab testing; product placement not sold. **Verified live both tenants:** false team claim gone, `edited by Mario Savina` present, HTTP 200. Also added `"Editorial content is edited by Mario Savina."` to `/editorial-methodology` on both tenants. No bio/credentials/location/team invented; minimal one-line editor attribution only.
+
+**2. Approved noindex list + sitemap filtering (`src/lib/noindex.ts`, `scripts/generate_noindex_list.js`)** - generated deterministically from `exports/audits/2026-12-22-noindex-candidates.csv` (169 rows) minus the 3 owner-approved high-score reserve exemptions (`ext /products/crucial-x10-pro-2tb`, `ext /products/sandisk-extreme-pro-portable-1tb`, `port /products/samsung-t9-portable`): **166 noindex paths (ext 87 / port 79; 117 products, 37 brands, 6 categories, 6 best)**. Templates now emit `noindex, follow` for listed paths (`products/[slug].astro`, `brands/[slug].astro`, `category/[slug].astro`, `best/[slug].astro`); all other callers unchanged (no explicit robots meta). Sitemap filters noindex paths and **fixes H2H keeper emission** by computing keeper pairs from all non-redirected products (so keeper H2H pages still emit even when one side product is noindexed) - **sitemap now ext 51 / port 49 URLs, 0 noindex leaks** (down from 138/128). All 11 ext + 10 port emit-able H2H keepers retained (the 2 port override slugs with no matching product pair remain absent, as before).
+
+**3. Two-site differentiation copy (`src/config/tenants.ts`, `src/pages/about.astro`)** - home tagline/meta:
+- ext: `External SSDs for desktop expansion, PS5 storage, and creative work - compare USB 3.2, Thunderbolt, and USB4 drives by rated speed, endurance, and capacity.`
+- port: `Portable SSDs for travel, laptops, and everyday carry - compare pocket-sized drives by size, durability, interface compatibility, and capacity.`
+About intro lines: ext `"External SSDs focuses on external drives for desktop use, PS5 storage expansion, and creative workloads."` / port `"Portable SSDs focuses on portable drives for laptops, travel, and everyday carry."` No URL changes.
+
+**Live verification (both tenants, post-propagation):**
+- `sitemap.xml`: ext 51 URLs / port 49 URLs; **0 pinned noindex candidates in either sitemap** (excluding 3 exempt reserves); all 11 ext + 10 port H2H keepers present.
+- **All 20 Money-20 URLs return HTTP 200 and are indexable** (no `noindex` meta; H2H keepers explicitly `index, follow`); Money-20 product CTAs present (`data-affiliate="1"` 8-9 each); ext `/compare` 171 CTAs / port `/compare` 163 CTAs (matches healthy baselines).
+- Spot-check noindexed pages return HTTP 200 with `noindex, follow`: ext `products/samsung-t7-4tb`, `brands/crucial`, `category/gaming`, `best/gaming`; port `products/samsung-t7-portable-4tb`, `brands/ssk`.
+- Exempt reserves remain indexable: ext `products/crucial-x10-pro-2tb` 200/default indexable, port `products/samsung-t9-portable` 200/default indexable.
+- Home meta descriptions reflect the new differentiation lines; `/about` + `/editorial-methodology` show editor attribution.
+- **IndexNow re-submitted POST-hotfix (real sitemaps, both tenants):** externalssds **51/51 HTTP 200**, portablessds **49/49 HTTP 200**. (First submission ran before propagation and submitted the old 138/128 lists; re-submitted after the hotfix confirmed 51/49.)
+
+**Owner inputs still open:** fresh Amazon Associates export (window ending >= Dec 17); Newegg decision; optional verified bio sentences for Mario Savina (current minimal attribution is accurate without them). No AdSense re-review before Phase 4 gate (Money-20 live >= 4 weeks). Next deploy: Phase 2 Money-20 rebuild batch 1 (2-3 pages), per `plans/quality-rebuild-2026-12-21.md` + approved Money-20 list in `plans/phase1-deliverables-2026-12-22.md`.
+
+### RESULT (2026-12-22): Quality-rebuild Phase 0 COMPLETE - instrumentation fixed, page inventory generated, stale gates closed, Phase 1 proposals drafted (repos docs/scripts only; zero site changes)
 
 **Scope:** Phase 0 of `plans/quality-rebuild-2026-12-21.md`. No site content, robots, affiliate links, or D1 writes. Deliverables await owner approval (Phase 1 sign-off package at `plans/phase1-deliverables-2026-12-22.md`).
 
