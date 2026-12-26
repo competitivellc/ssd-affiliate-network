@@ -1,5 +1,19 @@
 ﻿# SSD Affiliate Network - Project Context
 
+## 🚨 MANDATORY: ONE CONTENT DEPLOY PER WEEK — READ BEFORE PUSHING SITE CODE
+
+**Approved rule (owner-approved quality-rebuild plan `plans/quality-rebuild-2026-12-21.md` Phase 2, lines 121 + 174): during the Money-20 rebuild, ship 2–3 pages per week and ONE content deploy per week max, with IndexNow after each deploy and a 14-day measurement read per batch. Never stack a second content deploy inside the same week.**
+
+**Why:** clean 14-day measurement windows (overlapping deploys confounded earlier gates), bounded blast radius, stable recrawl/indexing, and one weekly owner review. Urgent production outage/hotfix overrides this rule (as with `cae5ef4`), but then reset the measurement window to the actual deploy date and record it.
+
+**Before pushing ANY site-code/content change, every AI MUST:**
+1. Check the latest content deploy date: `git log origin/main --oneline --since="8 days ago"` plus the newest `RESULT (date)` block in this file.
+2. If the last content deploy was < 7 days ago: **do NOT push site code.** Prepare locally, schedule for the next weekly window (Monday), and tell the owner. A docs-only commit may go out only if it can be pushed without dragging pending site-code commits with it (e.g., from a worktree based on `origin/main`).
+3. One content deploy covers both tenants together (a push on `main` deploys both sites). After deploying: IndexNow both tenants (real sitemaps only), write a dated `RESULT` block with the 14-day measurement gate, and do not retitle/change the same URLs during the measurement window.
+4. This rule stays in force for every Phase 2 batch (2–3 pages/week, one deploy/week max). Do not delete this section while Phase 2 is active.
+
+**Current Phase 2 status (updated 2026-12-25):** Phase 1 deployed 2026-12-23 (`baab2c4` + `e8483e8`), so the next content deploy window is **week of 2026-12-28**. Money-20 Batch 1 (3 pages: ext `/products/samsung-t7-shield-4tb`, ext `/products/crucial-x9-pro-1tb`, port `/products/samsung-t7-portable`) is APPROVED via owner delegation (D1–D8 in `plans/money20-batch1-drafts-2026-12-24.md` §7) and implemented locally on `main` **one commit ahead of `origin/main` — do NOT push before the window**. Build + local runtime smoke passed. Deploy steps: apply D4 D1 fix `db/money20_batch1_write_speed_fix.sql`, push via PAT injection, live sweep both tenants, IndexNow both tenants, write `RESULT (2026-12-28)`, schedule Day +14 gate ~2027-01-11 (baselines: ext T7 Shield 4TB 0c/71i pos 7.2; ext X9 Pro 1TB 3c/44i pos 6.0; port T7 Portable 1c/94i pos 7.2). A workspace automation is scheduled for 2026-12-28 09:00 ET. If this window has passed without a `RESULT (2026-12-28)` block, execute the deploy per `plans/money20-batch1-2026-12-23.md` + §7.
+
 ## 📧 Owner contact & site email (owner-confirmed 2026-12-21 — do not guess)
 
 - **Operating entity: Competitive LLC** — published on the live sites: `src/components/Footer.astro` (© line), `src/pages/terms.astro`, `src/pages/privacy.astro`, `src/pages/about.astro` ("operated by Competitive LLC"). Use "Competitive LLC" on applications/legal forms.
@@ -12,10 +26,10 @@
 - **Newegg affiliate application — status unknown** (owner was asked 2026-12-21; not confirmed submitted as of 2026-12-22).
 - **AdSense — REJECTED on BOTH domains** (owner-confirmed 2026-12-21): portablessds.com "Needs attention / Low value content" Dec 10, 2026; externalssds.com "Needs attention / Low value content" + "Authorized" (ownership only) Dec 19, 2026. Do NOT request another review before the remediation gate in `plans/quality-rebuild-2026-12-21.md` (Phase 4). Ads remain OFF; slot IDs stay empty.
 
-## 📐 QUALITY-REBUILD PLAN — decisions locked 2026-12-21; Phase 0 executed 2026-12-22; Phase 1 EXECUTED + LIVE 2026-12-23; Phase 2 next
+## 📐 QUALITY-REBUILD PLAN — decisions locked 2026-12-21; Phase 0 executed 2026-12-22; Phase 1 EXECUTED + LIVE 2026-12-23; Phase 2 batch 1 prepared 2026-12-25 (deploy window 2026-12-28)
 
 **`plans/quality-rebuild-2026-12-21.md`** — full quality rebuild + revenue recovery plan: evidence base, Phases 0–6, Money-20 rebuild, original-information assets, AdSense remediation gate, measurement gates Day 30/60/90. **Owner decisions locked 2026-12-21 (see §0 of the plan):** byline = Mario Savina; About "team of data engineers" claim is false and must be fixed before AdSense re-review; synthesis-only (owner owns no drives; buying is a deferred option); two-site differentiation = ext desktop/creative, port travel/mobile (no URL changes); pruning approved in principle with AI-provided noindex list requiring explicit owner approval.
-**Status 2026-12-23:** Owner approved all Phase 1 deliverables. **Phase 1 EXECUTED + DEPLOYED** (`baab2c4` + sitemap hotfix `e8483e8`) - see `RESULT (2026-12-23)` below. About authorship fixed; 166 approved URLs noindexed (169 candidates minus 3 owner-approved reserve exemptions) + removed from sitemap; differentiation copy applied; sitemaps now 51 ext / 49 port; IndexNow 51/51 + 49/49 HTTP 200. Next: Phase 2 Money-20 rebuild (2-3 pages/week; one deploy/week; next content deploy should wait until the next weekly window).
+**Status 2026-12-25:** Phase 1 live (`baab2c4` + `e8483e8`). **Phase 2 Money-20 Batch 1 APPROVED (owner delegated D1–D8) and prepared locally** on `main` ahead of `origin/main` — do NOT push until the week-of-2026-12-28 window. 3 pages implemented (`src/lib/moneyContent.ts`, `src/components/Byline.astro`, `src/pages/products/[slug].astro`): ext `samsung-t7-shield-4tb`, ext `crucial-x9-pro-1tb`, port `samsung-t7-portable`; D4 D1 write-speed fix SQL at `db/money20_batch1_write_speed_fix.sql`; build + local runtime smoke PASS. Next content deploy: **week of 2026-12-28** (automation scheduled 2026-12-28 09:00 ET).
 
 ### RESULT (2026-12-23): Quality-rebuild Phase 1 EXECUTED - About authorship fixed, approved noindex list live, differentiation copy applied
 
